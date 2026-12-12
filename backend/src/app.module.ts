@@ -7,7 +7,9 @@ import { AllExceptionsFilter } from './common/all-exceptions.filter';
 import { AuditModule } from './common/audit.service';
 import { AuthGuard } from './common/auth.guard';
 import { PrismaModule } from './prisma/prisma.service';
+import { BillingModule } from './billing/billing.module';
 import { CoreModule } from './core/core.module';
+import { PlatformModule } from './platform/platform.module';
 import { CrmModule } from './crm/crm.module';
 import { EquipmentModule } from './equipment/equipment.module';
 import { FinanceModule } from './finance/finance.module';
@@ -34,6 +36,8 @@ import { StaffTasksModule } from './staff-tasks/staff-tasks.module';
     PrismaModule,
     AuditModule,
     CoreModule,
+    BillingModule,
+    PlatformModule,
     HrModule,
     PayrollModule,
     CrmModule,
