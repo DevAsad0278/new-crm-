@@ -1,0 +1,2 @@
+import { LmsLessonPlayerView } from "@/features/lms/views";
+export default function Page() { return <LmsLessonPlayerView />; }

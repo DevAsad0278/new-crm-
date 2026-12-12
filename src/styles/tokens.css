@@ -1,0 +1,59 @@
+:root {
+  /* Surfaces & Canvas */
+  --background: #f7f8f6;
+  --foreground: #111916;
+  --surface: #ffffff;
+  --surface-muted: #f0f2ee;
+  --surface-subtle: #fafbf9;
+  --border: #e2e6df;
+  --border-strong: #cbd2c7;
+
+  /* Muted Typography & Secondary */
+  --muted: #eef1ec;
+  --muted-foreground: #55625c;
+  --secondary: #e8ede7;
+  --secondary-foreground: #1c2823;
+
+  /* Primary: Deep Forest / Ink Green */
+  --primary: #144334;
+  --primary-hover: #0e3428;
+  --primary-soft: #e9f2ee;
+  --primary-foreground: #ffffff;
+
+  /* Accent: Restrained Warm Gold (Highlights & Status Accents) */
+  --accent: #b88a3b;
+  --accent-soft: #fbf5e8;
+  --accent-border: #e8d5ae;
+  --accent-foreground: #6b4c14;
+
+  /* Semantic Feedback */
+  --success: #16794b;
+  --success-soft: #e9f6ef;
+  --success-border: #b7e2cb;
+  --warning: #b4690e;
+  --warning-soft: #fef6e7;
+  --warning-border: #f3d69d;
+  --danger: #c4322b;
+  --danger-soft: #fdeceb;
+  --danger-border: #f5bfbc;
+  --info: #1d5fa7;
+  --info-soft: #ebf3fc;
+  --info-border: #bcd6f5;
+
+  /* Platform Super Admin Console Context */
+  --platform-sidebar: #111816;
+  --platform-sidebar-hover: #1b2522;
+  --platform-sidebar-border: #25322e;
+  --platform-sidebar-foreground: #eef2f0;
+  --platform-sidebar-muted: #93a29b;
+  --platform-accent: #d4a853;
+
+  /* Radii & Elevation */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-xs: 0 1px 2px 0 rgb(17 25 22 / 0.04);
+  --shadow-sm: 0 1px 3px 0 rgb(17 25 22 / 0.06), 0 1px 2px -1px rgb(17 25 22 / 0.04);
+  --shadow-md: 0 4px 12px -2px rgb(17 25 22 / 0.08), 0 2px 4px -2px rgb(17 25 22 / 0.04);
+  --shadow-lg: 0 12px 28px -4px rgb(17 25 22 / 0.12), 0 4px 8px -4px rgb(17 25 22 / 0.05);
+}

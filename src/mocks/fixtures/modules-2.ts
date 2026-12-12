@@ -1,0 +1,490 @@
+import type {
+  LmsAnnouncementRecord,
+  LmsAssessmentRecord,
+  LmsBatchRecord,
+  LmsCertificateRecord,
+  LmsCourseRecord,
+} from "@/types/lms";
+import type {
+  AssetRecord,
+  FinanceAccountRecord,
+  FinanceBudgetRecord,
+  FinanceExpenseRecord,
+  FinanceInvoiceRecord,
+  FinanceTransactionRecord,
+  FinanceVendorRecord,
+  MaintenanceRecord,
+} from "@/types/equipment-finance";
+import type { AppointmentRecord, StaffTaskRecord, VisitorRecord } from "@/types/operations";
+
+export const DEMO_COURSES: LmsCourseRecord[] = [
+  {
+    id: "course_demo_001",
+    organizationId: "org_northstar",
+    title: "Workplace Communication",
+    category: "Leadership & Operations",
+    trainerId: "user_omar",
+    trainerName: "Omar Reed",
+    status: "published",
+    enrolledStudents: 86,
+    completionRate: 72,
+    durationHours: 12,
+    description: "Structured executive writing, stakeholder updates, asynchronous collaboration, and difficult conversation frameworks.",
+    learningOutcomes: [
+      "Write concise decision memos for cross-functional teams",
+      "Lead structured weekly reviews without status bloat",
+      "Deliver constructive feedback with clear behavioral criteria",
+    ],
+    lessons: [
+      {
+        id: "lesson_demo_001",
+        courseId: "course_demo_001",
+        organizationId: "org_northstar",
+        moduleTitle: "Module 1 · Foundations",
+        title: "High-Clarity Executive Writing",
+        type: "recorded_video",
+        durationMinutes: 18,
+        completed: true,
+        progressPercent: 100,
+        transcriptSnippet: "Start every operational memo with the decision required, followed by the evidence and owner timeline...",
+        resources: [
+          { name: "Decision-Memo-Template.pdf", size: "240 KB", type: "PDF" },
+          { name: "Annotated-Examples.docx", size: "180 KB", type: "DOCX" },
+        ],
+      },
+      {
+        id: "lesson_demo_002",
+        courseId: "course_demo_001",
+        organizationId: "org_northstar",
+        moduleTitle: "Module 1 · Foundations",
+        title: "Asynchronous Alignment & Escalation",
+        type: "recorded_video",
+        durationMinutes: 24,
+        completed: false,
+        progressPercent: 45,
+        transcriptSnippet: "Escalation is not failure—late escalation is. Define threshold triggers before a project begins...",
+        resources: [
+          { name: "Escalation-Checklist.pdf", size: "155 KB", type: "PDF" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "course_demo_002",
+    organizationId: "org_northstar",
+    title: "Introduction to Project Planning",
+    category: "Delivery & Systems",
+    trainerId: "user_omar",
+    trainerName: "Omar Reed",
+    status: "published",
+    enrolledStudents: 64,
+    completionRate: 58,
+    durationHours: 10,
+    description: "Scope definition, milestone sequencing, dependency mapping, and post-launch operational retrospectives.",
+    learningOutcomes: [
+      "Break complex deliverables into milestone-backed workstreams",
+      "Identify critical path blockers early",
+      "Run evidence-based sprint and project retrospectives",
+    ],
+    lessons: [
+      {
+        id: "lesson_demo_003",
+        courseId: "course_demo_002",
+        organizationId: "org_northstar",
+        moduleTitle: "Module 1 · Scoping",
+        title: "Milestone & Dependency Mapping",
+        type: "recorded_video",
+        durationMinutes: 22,
+        completed: false,
+        progressPercent: 20,
+        transcriptSnippet: "Every milestone requires an observable verification artifact rather than an arbitrary percentage complete...",
+        resources: [
+          { name: "Dependency-Matrix.xlsx", size: "310 KB", type: "XLSX" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "course_demo_003",
+    organizationId: "org_northstar",
+    title: "Data Privacy for Program Coordinators",
+    category: "Compliance",
+    trainerId: "user_omar",
+    trainerName: "Omar Reed",
+    status: "pending_approval",
+    enrolledStudents: 0,
+    completionRate: 0,
+    durationHours: 4,
+    description: "Tenant data boundaries, PII handling, and safe export protocols.",
+    learningOutcomes: ["Apply minimum-necessary access rules in daily workflows"],
+    lessons: [],
+  },
+];
+
+export const DEMO_BATCHES: LmsBatchRecord[] = [
+  { id: "batch_001", organizationId: "org_northstar", name: "Cohort Winter 2026-A", courseTitle: "Workplace Communication", trainerName: "Omar Reed", startDate: "2026-11-01", endDate: "2026-12-20", studentCount: 44, status: "active" },
+  { id: "batch_002", organizationId: "org_northstar", name: "Cohort Winter 2026-B", courseTitle: "Introduction to Project Planning", trainerName: "Omar Reed", startDate: "2026-11-15", endDate: "2027-01-15", studentCount: 38, status: "active" },
+  { id: "batch_003", organizationId: "org_northstar", name: "Cohort Q1 2027", courseTitle: "Workplace Communication", trainerName: "Omar Reed", startDate: "2027-01-10", endDate: "2027-02-28", studentCount: 25, status: "upcoming" },
+];
+
+export const DEMO_ASSESSMENTS: LmsAssessmentRecord[] = [
+  {
+    id: "asmt_001",
+    organizationId: "org_northstar",
+    courseId: "course_demo_001",
+    courseTitle: "Workplace Communication",
+    title: "Module 1 Mastery Quiz",
+    kind: "quiz",
+    dueAt: "2026-12-18",
+    durationMinutes: 15,
+    status: "available",
+    questions: [
+      { id: "q1", prompt: "What should appear in the opening paragraph of an executive decision memo?", options: ["Full historical background", "The decision required, recommendation, and deadline", "Appendix spreadsheets", "Meeting attendee biographies"] },
+      { id: "q2", prompt: "When should an operational risk be escalated?", options: ["Only at project completion", "As soon as a pre-defined threshold is breached", "Never in writing", "Only during annual reviews"] },
+      { id: "q3", prompt: "Which structure best supports asynchronous team reviews?", options: ["Unlabeled chat messages", "Clear owner, context, options considered, and call to action", "Oral-only updates", "Forwarding raw email chains"] },
+    ],
+  },
+  {
+    id: "asmt_002",
+    organizationId: "org_northstar",
+    courseId: "course_demo_001",
+    courseTitle: "Workplace Communication",
+    title: "Stakeholder Escalation Brief",
+    kind: "assignment",
+    dueAt: "2026-12-16",
+    status: "submitted",
+  },
+  {
+    id: "asmt_003",
+    organizationId: "org_northstar",
+    courseId: "course_demo_002",
+    courseTitle: "Introduction to Project Planning",
+    title: "Milestone Defense Presentation",
+    kind: "presentation_test",
+    dueAt: "2026-12-22",
+    status: "graded",
+    scorePercent: 91,
+    feedback: "Clear dependency sequence and realistic mitigation triggers.",
+    rubric: [
+      { criterion: "Critical Path Clarity", maxPoints: 40 },
+      { criterion: "Risk Mitigation Plan", maxPoints: 30 },
+      { criterion: "Executive Delivery", maxPoints: 30 },
+    ],
+  },
+];
+
+export const DEMO_CERTIFICATES: LmsCertificateRecord[] = [
+  { id: "cert_001", organizationId: "org_northstar", studentName: "Maya Patel", courseTitle: "Foundations of Team Collaboration", issuedAt: "2026-10-18", credentialCode: "NS-CERT-2026-8841", status: "issued" },
+  { id: "cert_002", organizationId: "org_northstar", studentName: "Maya Patel", courseTitle: "Workplace Communication", issuedAt: "", credentialCode: "Pending 100% completion", status: "pending_eligibility" },
+];
+
+export const DEMO_ANNOUNCEMENTS: LmsAnnouncementRecord[] = [
+  { id: "ann_001", organizationId: "org_northstar", title: "Live Q&A Session moved to Thursday 16:00 EST", courseTitle: "Workplace Communication", authorName: "Omar Reed", publishedAt: "2026-12-11T13:00:00Z", body: "Please submit your draft decision memos before Thursday noon so we can review two examples live." },
+];
+
+export const DEMO_ASSETS: AssetRecord[] = [
+  { id: "ast_001", organizationId: "org_vertex", assetTag: "VX-MBP-041", name: "MacBook Pro 16\" M4 Pro", category: "Laptop", serialNumber: "C02ZM8K2MD6R", location: "San Francisco", purchaseDate: "2025-05-01", purchaseValue: 2899, currency: "USD", warrantyEndDate: "2028-05-01", status: "assigned", assigneeName: "Lina Ahmed", handoverConfirmed: true },
+  { id: "ast_002", organizationId: "org_vertex", assetTag: "VX-MON-112", name: "Dell UltraSharp 32\" 4K", category: "Monitor", serialNumber: "CN-09X4M-74261", location: "San Francisco", purchaseDate: "2025-05-01", purchaseValue: 849, currency: "USD", warrantyEndDate: "2027-01-15", status: "assigned", assigneeName: "Lina Ahmed", handoverConfirmed: true },
+  { id: "ast_003", organizationId: "org_vertex", assetTag: "VX-MBP-058", name: "MacBook Pro 14\" M4", category: "Laptop", serialNumber: "C02ZN1L9MD6T", location: "SF Vault", purchaseDate: "2026-02-14", purchaseValue: 2199, currency: "USD", warrantyEndDate: "2029-02-14", status: "available" },
+  { id: "ast_004", organizationId: "org_vertex", assetTag: "VX-AV-019", name: "Poly Studio X50 Bar", category: "Audio/Video", serialNumber: "PLX-99281-SF", location: "Boardroom B", purchaseDate: "2024-03-10", purchaseValue: 3200, currency: "USD", warrantyEndDate: "2026-12-28", status: "maintenance", returnDueAt: "2026-12-15" },
+];
+
+export const DEMO_MAINTENANCE: MaintenanceRecord[] = [
+  { id: "mnt_001", organizationId: "org_vertex", assetId: "ast_004", assetTag: "VX-AV-019", assetName: "Poly Studio X50 Bar", issue: "Firmware & microphone array calibration", vendor: "Bay AV Care", scheduledDate: "2026-12-14", cost: 240, currency: "USD", status: "in_progress" },
+];
+
+export const DEMO_VISITORS: VisitorRecord[] = [
+  {
+    id: "visitor_demo_001",
+    organizationId: "org_meridian",
+    visitorName: "Casey Rivera",
+    company: "Rivera Consulting",
+    email: "casey.rivera@example.com",
+    phone: "+44 7700 900321",
+    hostName: "Morgan Ellis",
+    hostDepartment: "Workplace Operations",
+    purpose: "Project meeting",
+    location: "London HQ · Floor 3",
+    badgeCode: "V-204",
+    policyAcknowledged: true,
+    status: "checked_in",
+    checkedInAt: "2026-12-12T09:30:00Z",
+  },
+  {
+    id: "visitor_demo_002",
+    organizationId: "org_meridian",
+    visitorName: "Jamie Park",
+    company: "Independent",
+    email: "jamie.park@example.com",
+    phone: "+44 7700 900654",
+    hostName: "Avery Brooks",
+    hostDepartment: "Finance",
+    purpose: "Document drop-off",
+    location: "London HQ · Lobby",
+    badgeCode: "V-198",
+    policyAcknowledged: true,
+    status: "checked_out",
+    checkedInAt: "2026-12-11T14:10:00Z",
+    checkedOutAt: "2026-12-11T14:25:00Z",
+  },
+  {
+    id: "visitor_demo_003",
+    organizationId: "org_meridian",
+    visitorName: "Elena Rostova",
+    company: "Candidate",
+    email: "elena.rostova@example.com",
+    phone: "+44 7700 900441",
+    hostName: "Noah Williams",
+    hostDepartment: "Commercial",
+    purpose: "Scheduled interview",
+    location: "London HQ · Suite 4B",
+    policyAcknowledged: false,
+    status: "awaiting_approval",
+    expectedAt: "2026-12-12T11:30:00Z",
+  },
+  {
+    id: "visitor_demo_004",
+    organizationId: "org_meridian",
+    visitorName: "Julian Mercer",
+    company: "Mercer & Sons Audit",
+    email: "julian.mercer@example.com",
+    phone: "+44 7700 900777",
+    hostName: "Eva Chen",
+    hostDepartment: "Finance",
+    purpose: "Quarterly audit review",
+    location: "London HQ · Floor 3",
+    policyAcknowledged: false,
+    status: "expected",
+    expectedAt: "2026-12-12T15:00:00Z",
+  },
+];
+
+export const DEMO_APPOINTMENTS: AppointmentRecord[] = [
+  { id: "appt_001", organizationId: "org_meridian", visitorName: "Julian Mercer", company: "Mercer & Sons Audit", hostName: "Eva Chen", location: "London HQ · Floor 3", purpose: "Quarterly audit review", scheduledAt: "2026-12-12T15:00:00Z", timezone: "Europe/London", status: "confirmed" },
+  { id: "appt_002", organizationId: "org_meridian", visitorName: "Claire Ashworth", company: "Alder & Co Logistics", hostName: "Noah Williams", location: "London HQ · Boardroom A", purpose: "Enterprise contract review", scheduledAt: "2026-12-14T10:00:00Z", timezone: "Europe/London", status: "confirmed" },
+  { id: "appt_003", organizationId: "org_meridian", visitorName: "Liam Gallagher", company: "Candidate", hostName: "Morgan Ellis", location: "London HQ · Room 2", purpose: "Operations Coordinator interview", scheduledAt: "2026-12-15T11:00:00Z", timezone: "Europe/London", status: "confirmed" },
+];
+
+export const DEMO_STAFF_TASKS: StaffTaskRecord[] = [
+  {
+    id: "task_demo_001",
+    organizationId: "org_meridian",
+    title: "Prepare monthly client report",
+    description: "Compile the approved sales and activity figures for December stakeholder review.",
+    assigneeName: "Riley Chen",
+    assigneeId: "user_riley",
+    createdByName: "Morgan Ellis",
+    department: "Client Delivery",
+    category: "Client Reporting",
+    priority: "high",
+    status: "in_progress",
+    startAt: "2026-12-10",
+    dueAt: "2026-12-16",
+    progress: 60,
+    requiresReview: true,
+    relatedRecord: { module: "crm", label: "Cambridge BioLabs (Won)", href: "/crm/companies" },
+    checklist: [
+      { id: "chk_1", label: "Verify Q4 activity totals with CRM", done: true },
+      { id: "chk_2", label: "Attach executive KPI summary", done: true },
+      { id: "chk_3", label: "Submit PDF pack for manager review", done: false },
+    ],
+    comments: [
+      { id: "tcom_1", authorName: "Morgan Ellis", authorRole: "Team Manager", body: "Please include the regional split from November.", createdAt: "2026-12-11T09:20:00Z" },
+    ],
+    activities: [
+      { id: "tact_1", actorName: "Morgan Ellis", summary: "Created task and assigned to Riley Chen", timestamp: "2026-12-10T08:30:00Z" },
+      { id: "tact_2", actorName: "Riley Chen", summary: "Moved status from To Do to In Progress (60%)", timestamp: "2026-12-11T14:15:00Z" },
+    ],
+  },
+  {
+    id: "task_demo_002",
+    organizationId: "org_meridian",
+    title: "Review onboarding checklist",
+    description: "Confirm that the new team member has completed workspace, badge, and security setup.",
+    assigneeName: "Sam Taylor",
+    assigneeId: "user_morgan",
+    createdByName: "Morgan Ellis",
+    department: "Workplace Operations",
+    category: "Onboarding",
+    priority: "medium",
+    status: "todo",
+    startAt: "2026-12-12",
+    dueAt: "2026-12-18",
+    progress: 0,
+    requiresReview: false,
+    checklist: [
+      { id: "chk_4", label: "Issue floor access card", done: false },
+      { id: "chk_5", label: "Verify MFA enrollment", done: false },
+    ],
+    comments: [],
+    activities: [
+      { id: "tact_3", actorName: "Morgan Ellis", summary: "Created task with due date 2026-12-18", timestamp: "2026-12-12T08:00:00Z" },
+    ],
+  },
+  {
+    id: "task_demo_003",
+    organizationId: "org_meridian",
+    title: "Q4 Vendor Contract Audit",
+    description: "Cross-check signed supplier addenda against approved finance thresholds.",
+    assigneeName: "Riley Chen",
+    assigneeId: "user_riley",
+    createdByName: "Morgan Ellis",
+    department: "Client Delivery",
+    category: "Compliance",
+    priority: "urgent",
+    status: "in_review",
+    startAt: "2026-12-06",
+    dueAt: "2026-12-12",
+    progress: 100,
+    requiresReview: true,
+    checklist: [
+      { id: "chk_6", label: "Reconcile top 10 supplier agreements", done: true },
+      { id: "chk_7", label: "Flag expiring SLA clauses", done: true },
+    ],
+    comments: [
+      { id: "tcom_2", authorName: "Riley Chen", authorRole: "Staff Member", body: "Completed and submitted for approval.", createdAt: "2026-12-12T10:04:00Z" },
+    ],
+    activities: [
+      { id: "tact_4", actorName: "Riley Chen", summary: "Submitted task for manager review", timestamp: "2026-12-12T10:05:00Z" },
+    ],
+  },
+  {
+    id: "task_demo_004",
+    organizationId: "org_meridian",
+    title: "Front-desk badge printer calibration",
+    description: "Waiting on replacement thermal ribbon shipment from vendor.",
+    assigneeName: "Morgan Ellis",
+    assigneeId: "user_morgan",
+    createdByName: "Morgan Ellis",
+    department: "Workplace Operations",
+    category: "Facilities",
+    priority: "medium",
+    status: "blocked",
+    startAt: "2026-12-05",
+    dueAt: "2026-12-10",
+    progress: 35,
+    requiresReview: false,
+    checklist: [
+      { id: "chk_8", label: "Order replacement thermal cartridges", done: true },
+      { id: "chk_9", label: "Run alignment diagnostic", done: false },
+    ],
+    comments: [],
+    activities: [
+      { id: "tact_5", actorName: "Morgan Ellis", summary: "Marked task Blocked awaiting courier delivery", timestamp: "2026-12-09T16:40:00Z" },
+    ],
+  },
+  {
+    id: "task_demo_005",
+    organizationId: "org_meridian",
+    title: "Archive November visitor logs",
+    description: "Export monthly visitor summary in compliance with 90-day retention policy.",
+    assigneeName: "Riley Chen",
+    assigneeId: "user_riley",
+    createdByName: "Morgan Ellis",
+    department: "Workplace Operations",
+    category: "Compliance",
+    priority: "low",
+    status: "completed",
+    startAt: "2026-12-01",
+    dueAt: "2026-12-05",
+    progress: 100,
+    requiresReview: true,
+    reviewNote: "Approved — retention archive verified.",
+    checklist: [{ id: "chk_10", label: "Verify PII redaction settings", done: true }],
+    comments: [],
+    activities: [
+      { id: "tact_6", actorName: "Morgan Ellis", summary: "Approved completion", timestamp: "2026-12-05T11:20:00Z" },
+    ],
+  },
+];
+
+export const DEMO_FINANCE_ACCOUNTS: FinanceAccountRecord[] = [
+  { id: "acc_001", organizationId: "org_meridian", code: "1010", name: "Barclays Operating GBP", type: "Asset", balance: 284500, currency: "GBP", lastReconciledAt: "2026-12-11" },
+  { id: "acc_002", organizationId: "org_meridian", code: "1200", name: "Accounts Receivable", type: "Asset", balance: 68400, currency: "GBP", lastReconciledAt: "2026-12-12" },
+  { id: "acc_003", organizationId: "org_meridian", code: "2010", name: "Accounts Payable", type: "Liability", balance: 21800, currency: "GBP", lastReconciledAt: "2026-12-11" },
+  { id: "acc_004", organizationId: "org_meridian", code: "4000", name: "Advisory & Retainer Revenue", type: "Revenue", balance: 612000, currency: "GBP", lastReconciledAt: "2026-12-12" },
+];
+
+export const DEMO_FINANCE_INVOICES: FinanceInvoiceRecord[] = [
+  {
+    id: "finv_001",
+    organizationId: "org_meridian",
+    invoiceNumber: "INV-2026-0412",
+    counterpartyName: "Cambridge BioLabs",
+    counterpartyEmail: "ap@cambridgebio.example.com",
+    issuedAt: "2026-12-05",
+    dueAt: "2027-01-04",
+    subtotal: 35000,
+    taxAmount: 7000,
+    totalAmount: 42000,
+    amountPaid: 42000,
+    currency: "GBP",
+    status: "paid",
+    lineItems: [
+      { description: "Annual Trade Advisory Retainer", quantity: 1, unitPrice: 35000, total: 35000 },
+    ],
+    payments: [{ id: "pay_001", paidAt: "2026-12-10", method: "Faster Payments BACS", amount: 42000 }],
+  },
+  {
+    id: "finv_002",
+    organizationId: "org_meridian",
+    invoiceNumber: "INV-2026-0415",
+    counterpartyName: "Alder & Co Logistics",
+    counterpartyEmail: "accounts@alder.example.com",
+    issuedAt: "2026-11-10",
+    dueAt: "2026-12-10",
+    subtotal: 24000,
+    taxAmount: 4800,
+    totalAmount: 28800,
+    amountPaid: 14400,
+    currency: "GBP",
+    status: "overdue",
+    lineItems: [
+      { description: "Customs Compliance Audit Phase 1", quantity: 1, unitPrice: 18000, total: 18000 },
+      { description: "Regional Briefing Workshop", quantity: 2, unitPrice: 3000, total: 6000 },
+    ],
+    payments: [{ id: "pay_002", paidAt: "2026-11-24", method: "CHAPS Wire", amount: 14400 }],
+  },
+  {
+    id: "finv_003",
+    organizationId: "org_meridian",
+    invoiceNumber: "INV-2026-0418",
+    counterpartyName: "Thames Retail Group",
+    counterpartyEmail: "finance@thamesretail.example.com",
+    issuedAt: "2026-12-11",
+    dueAt: "2027-01-10",
+    subtotal: 16000,
+    taxAmount: 3200,
+    totalAmount: 19200,
+    amountPaid: 0,
+    currency: "GBP",
+    status: "issued",
+    lineItems: [
+      { description: "Q1 Procurement Benchmark Study", quantity: 1, unitPrice: 16000, total: 16000 },
+    ],
+    payments: [],
+  },
+];
+
+export const DEMO_FINANCE_EXPENSES: FinanceExpenseRecord[] = [
+  { id: "exp_001", organizationId: "org_meridian", title: "London Client Summit Catering", submittedBy: "Morgan Ellis", category: "Events & Hospitality", costCenter: "Workplace Ops", amount: 640, currency: "GBP", incurredAt: "2026-12-09", receiptFileName: "receipt-summit-640.pdf", status: "pending_approval" },
+  { id: "exp_002", organizationId: "org_meridian", title: "Eurostar Client Visit — Brussels", submittedBy: "Noah Williams", category: "Travel", costCenter: "Commercial", amount: 318, currency: "GBP", incurredAt: "2026-12-04", receiptFileName: "eurostar-dec04.pdf", status: "approved" },
+  { id: "exp_003", organizationId: "org_meridian", title: "Annual Audit Software License", submittedBy: "Eva Chen", category: "Software", costCenter: "Finance", amount: 1290, currency: "GBP", incurredAt: "2026-11-29", receiptFileName: "license-inv-89.pdf", status: "reimbursed" },
+];
+
+export const DEMO_FINANCE_VENDORS: FinanceVendorRecord[] = [
+  { id: "vnd_001", organizationId: "org_meridian", name: "Mercer & Sons Audit", category: "Professional Services", contactEmail: "billing@mercer.example.com", paymentTerms: "Net 30", totalSpendYtd: 48500, currency: "GBP", status: "active" },
+  { id: "vnd_002", organizationId: "org_meridian", name: "Thames Workspace Facilities", category: "Facilities", contactEmail: "ar@thamesworkspace.example.com", paymentTerms: "Net 15", totalSpendYtd: 94200, currency: "GBP", status: "active" },
+];
+
+export const DEMO_FINANCE_BUDGETS: FinanceBudgetRecord[] = [
+  { id: "bud_001", organizationId: "org_meridian", department: "Commercial", category: "Travel & Events", period: "Q4 2026", allocatedAmount: 18000, actualAmount: 14120, approvalThreshold: 1500, currency: "GBP" },
+  { id: "bud_002", organizationId: "org_meridian", department: "Workplace Operations", category: "Facilities & Front Desk", period: "Q4 2026", allocatedAmount: 32000, actualAmount: 29450, approvalThreshold: 2500, currency: "GBP" },
+  { id: "bud_003", organizationId: "org_meridian", department: "Finance", category: "Audit & Advisory", period: "Q4 2026", allocatedAmount: 24000, actualAmount: 16800, approvalThreshold: 5000, currency: "GBP" },
+];
+
+export const DEMO_FINANCE_TRANSACTIONS: FinanceTransactionRecord[] = [
+  { id: "trx_001", organizationId: "org_meridian", reference: "JRN-2026-991", date: "2026-12-10", description: "Receipt INV-2026-0412 — Cambridge BioLabs", accountName: "Barclays Operating GBP", type: "credit", amount: 42000, currency: "GBP", status: "posted" },
+  { id: "trx_002", organizationId: "org_meridian", reference: "JRN-2026-988", date: "2026-12-08", description: "Thames Workspace Facilities Monthly Rent", accountName: "Barclays Operating GBP", type: "debit", amount: 7850, currency: "GBP", status: "posted" },
+  { id: "trx_003", organizationId: "org_meridian", reference: "JRN-2026-984", date: "2026-12-04", description: "Expense Claim — Noah Williams Travel", accountName: "Accounts Payable", type: "debit", amount: 318, currency: "GBP", status: "pending" },
+];
