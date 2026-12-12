@@ -1,0 +1,47 @@
+[
+  {
+    "id": "ps_001",
+    "organizationId": "org_northstar",
+    "runId": "prun_002",
+    "employeeId": "emp_demo_001",
+    "employeeName": "Jordan Lee",
+    "periodLabel": "November 2026",
+    "payDate": "2026-11-30",
+    "grossPay": 5650,
+    "taxWithheld": 920,
+    "benefitsDeduction": 260,
+    "netPay": 4470,
+    "currency": "USD",
+    "status": "released"
+  },
+  {
+    "id": "ps_002",
+    "organizationId": "org_northstar",
+    "runId": "prun_002",
+    "employeeId": "emp_demo_003",
+    "employeeName": "Omar Reed",
+    "periodLabel": "November 2026",
+    "payDate": "2026-11-30",
+    "grossPay": 8050,
+    "taxWithheld": 1480,
+    "benefitsDeduction": 340,
+    "netPay": 6230,
+    "currency": "USD",
+    "status": "released"
+  },
+  {
+    "id": "ps_003",
+    "organizationId": "org_vertex",
+    "runId": "prun_003",
+    "employeeId": "emp_demo_004",
+    "employeeName": "Lina Ahmed",
+    "periodLabel": "November 2026",
+    "payDate": "2026-11-30",
+    "grossPay": 12600,
+    "taxWithheld": 2800,
+    "benefitsDeduction": 450,
+    "netPay": 9350,
+    "currency": "USD",
+    "status": "released"
+  }
+]

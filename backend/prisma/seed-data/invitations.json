@@ -1,0 +1,44 @@
+[
+  {
+    "id": "inv_001",
+    "organizationId": "org_northstar",
+    "email": "nadia.foster@example.com",
+    "invitedByName": "Alex Morgan",
+    "roles": [
+      "Trainer"
+    ],
+    "department": "Faculty",
+    "status": "pending",
+    "sentAt": "2026-12-10T14:20:00Z",
+    "expiresAt": "2026-12-17T14:20:00Z",
+    "token": "demo-invite-valid"
+  },
+  {
+    "id": "inv_002",
+    "organizationId": "org_northstar",
+    "email": "chris.bennett@example.com",
+    "invitedByName": "Alex Morgan",
+    "roles": [
+      "Student"
+    ],
+    "department": "Cohort 2026",
+    "status": "expired",
+    "sentAt": "2026-11-20T09:00:00Z",
+    "expiresAt": "2026-11-27T09:00:00Z",
+    "token": "demo-invite-expired"
+  },
+  {
+    "id": "inv_003",
+    "organizationId": "org_meridian",
+    "email": "hannah.wright@example.com",
+    "invitedByName": "Morgan Ellis",
+    "roles": [
+      "Staff Member"
+    ],
+    "department": "Client Delivery",
+    "status": "pending",
+    "sentAt": "2026-12-11T11:30:00Z",
+    "expiresAt": "2026-12-18T11:30:00Z",
+    "token": "demo-invite-meridian"
+  }
+]

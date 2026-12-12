@@ -1,0 +1,35 @@
+[
+  {
+    "id": "comp_001",
+    "organizationId": "org_meridian",
+    "name": "Alder & Co Logistics",
+    "industry": "Supply Chain",
+    "website": "https://alder.example.com",
+    "accountOwner": "Noah Williams",
+    "openDeals": 2,
+    "totalPipelineValue": 38500,
+    "currency": "GBP"
+  },
+  {
+    "id": "comp_002",
+    "organizationId": "org_meridian",
+    "name": "Nordic Marine Freight",
+    "industry": "Maritime",
+    "website": "https://nordicmarine.example.com",
+    "accountOwner": "Noah Williams",
+    "openDeals": 1,
+    "totalPipelineValue": 54000,
+    "currency": "GBP"
+  },
+  {
+    "id": "comp_003",
+    "organizationId": "org_meridian",
+    "name": "Cambridge BioLabs",
+    "industry": "Biotech",
+    "website": "https://cambridgebio.example.com",
+    "accountOwner": "Noah Williams",
+    "openDeals": 0,
+    "totalPipelineValue": 42000,
+    "currency": "GBP"
+  }
+]

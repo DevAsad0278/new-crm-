@@ -1,0 +1,54 @@
+[
+  {
+    "id": "aud_001",
+    "organizationId": "org_northstar",
+    "organizationName": "Northstar Learning Group",
+    "actorId": "user_alex",
+    "actorName": "Alex Morgan",
+    "actorRole": "Organization Owner",
+    "action": "subscription.trial_started",
+    "target": "Module: Payroll",
+    "outcome": "success",
+    "correlationId": "corr_98f1a20b",
+    "timestamp": "2026-12-12T08:10:00Z"
+  },
+  {
+    "id": "aud_002",
+    "organizationId": "org_meridian",
+    "organizationName": "Meridian Trade Partners",
+    "actorId": "user_morgan",
+    "actorName": "Morgan Ellis",
+    "actorRole": "Front Desk Manager",
+    "action": "reception.visitor.checked_in",
+    "target": "Visitor: Casey Rivera (visitor_demo_001)",
+    "outcome": "success",
+    "correlationId": "corr_74c2d11e",
+    "timestamp": "2026-12-12T09:30:00Z"
+  },
+  {
+    "id": "aud_003",
+    "organizationId": "org_vertex",
+    "organizationName": "Vertex Digital Studio",
+    "actorId": "user_daniel",
+    "actorName": "Daniel Brooks",
+    "actorRole": "Payroll Manager",
+    "action": "payroll.run.submitted_for_approval",
+    "target": "Payroll Run: December 2026",
+    "outcome": "success",
+    "correlationId": "corr_31b8e49c",
+    "timestamp": "2026-12-11T17:45:00Z"
+  },
+  {
+    "id": "aud_004",
+    "organizationId": "org_apex",
+    "organizationName": "Apex Logistics Ltd",
+    "actorId": "user_elena",
+    "actorName": "Elena Vance",
+    "actorRole": "Platform Super Admin",
+    "action": "platform.organization.suspended",
+    "target": "Apex Logistics Ltd (org_apex)",
+    "outcome": "success",
+    "correlationId": "corr_19a0f82d",
+    "timestamp": "2026-11-28T16:20:00Z"
+  }
+]

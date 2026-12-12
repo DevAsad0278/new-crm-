@@ -1,0 +1,29 @@
+[
+  {
+    "id": "ded_001",
+    "organizationId": "org_northstar",
+    "name": "Federal Income Withholding",
+    "category": "Statutory Tax",
+    "calculationBasis": "Server-side tax table",
+    "activeEmployees": 28,
+    "status": "active"
+  },
+  {
+    "id": "ded_002",
+    "organizationId": "org_northstar",
+    "name": "Health & Dental Plan",
+    "category": "Benefit",
+    "calculationBasis": "$260 / month flat",
+    "activeEmployees": 24,
+    "status": "active"
+  },
+  {
+    "id": "ded_003",
+    "organizationId": "org_vertex",
+    "name": "401(k) Employee Contribution",
+    "category": "Retirement",
+    "calculationBasis": "5% pre-tax",
+    "activeEmployees": 33,
+    "status": "active"
+  }
+]

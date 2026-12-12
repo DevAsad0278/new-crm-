@@ -1,0 +1,20 @@
+[
+  {
+    "type": "Annual Leave",
+    "used": 7,
+    "total": 20,
+    "remaining": 13
+  },
+  {
+    "type": "Sick Leave",
+    "used": 2,
+    "total": 10,
+    "remaining": 8
+  },
+  {
+    "type": "Personal Leave",
+    "used": 1,
+    "total": 5,
+    "remaining": 4
+  }
+]

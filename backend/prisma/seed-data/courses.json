@@ -1,0 +1,121 @@
+[
+  {
+    "id": "course_demo_001",
+    "organizationId": "org_northstar",
+    "title": "Workplace Communication",
+    "category": "Leadership & Operations",
+    "trainerId": "user_omar",
+    "trainerName": "Omar Reed",
+    "status": "published",
+    "enrolledStudents": 86,
+    "completionRate": 72,
+    "durationHours": 12,
+    "description": "Structured executive writing, stakeholder updates, asynchronous collaboration, and difficult conversation frameworks.",
+    "learningOutcomes": [
+      "Write concise decision memos for cross-functional teams",
+      "Lead structured weekly reviews without status bloat",
+      "Deliver constructive feedback with clear behavioral criteria"
+    ],
+    "lessons": [
+      {
+        "id": "lesson_demo_001",
+        "courseId": "course_demo_001",
+        "organizationId": "org_northstar",
+        "moduleTitle": "Module 1 · Foundations",
+        "title": "High-Clarity Executive Writing",
+        "type": "recorded_video",
+        "durationMinutes": 18,
+        "completed": true,
+        "progressPercent": 100,
+        "transcriptSnippet": "Start every operational memo with the decision required, followed by the evidence and owner timeline...",
+        "resources": [
+          {
+            "name": "Decision-Memo-Template.pdf",
+            "size": "240 KB",
+            "type": "PDF"
+          },
+          {
+            "name": "Annotated-Examples.docx",
+            "size": "180 KB",
+            "type": "DOCX"
+          }
+        ]
+      },
+      {
+        "id": "lesson_demo_002",
+        "courseId": "course_demo_001",
+        "organizationId": "org_northstar",
+        "moduleTitle": "Module 1 · Foundations",
+        "title": "Asynchronous Alignment & Escalation",
+        "type": "recorded_video",
+        "durationMinutes": 24,
+        "completed": false,
+        "progressPercent": 45,
+        "transcriptSnippet": "Escalation is not failure—late escalation is. Define threshold triggers before a project begins...",
+        "resources": [
+          {
+            "name": "Escalation-Checklist.pdf",
+            "size": "155 KB",
+            "type": "PDF"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "course_demo_002",
+    "organizationId": "org_northstar",
+    "title": "Introduction to Project Planning",
+    "category": "Delivery & Systems",
+    "trainerId": "user_omar",
+    "trainerName": "Omar Reed",
+    "status": "published",
+    "enrolledStudents": 64,
+    "completionRate": 58,
+    "durationHours": 10,
+    "description": "Scope definition, milestone sequencing, dependency mapping, and post-launch operational retrospectives.",
+    "learningOutcomes": [
+      "Break complex deliverables into milestone-backed workstreams",
+      "Identify critical path blockers early",
+      "Run evidence-based sprint and project retrospectives"
+    ],
+    "lessons": [
+      {
+        "id": "lesson_demo_003",
+        "courseId": "course_demo_002",
+        "organizationId": "org_northstar",
+        "moduleTitle": "Module 1 · Scoping",
+        "title": "Milestone & Dependency Mapping",
+        "type": "recorded_video",
+        "durationMinutes": 22,
+        "completed": false,
+        "progressPercent": 20,
+        "transcriptSnippet": "Every milestone requires an observable verification artifact rather than an arbitrary percentage complete...",
+        "resources": [
+          {
+            "name": "Dependency-Matrix.xlsx",
+            "size": "310 KB",
+            "type": "XLSX"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "course_demo_003",
+    "organizationId": "org_northstar",
+    "title": "Data Privacy for Program Coordinators",
+    "category": "Compliance",
+    "trainerId": "user_omar",
+    "trainerName": "Omar Reed",
+    "status": "pending_approval",
+    "enrolledStudents": 0,
+    "completionRate": 0,
+    "durationHours": 4,
+    "description": "Tenant data boundaries, PII handling, and safe export protocols.",
+    "learningOutcomes": [
+      "Apply minimum-necessary access rules in daily workflows"
+    ],
+    "lessons": []
+  }
+]

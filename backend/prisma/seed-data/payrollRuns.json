@@ -1,0 +1,125 @@
+[
+  {
+    "id": "prun_001",
+    "organizationId": "org_northstar",
+    "periodLabel": "December 2026",
+    "payDate": "2026-12-30",
+    "status": "review",
+    "employeeCount": 3,
+    "exceptionsCount": 1,
+    "grossTotal": 19350,
+    "deductionsTotal": 4210,
+    "netTotal": 15140,
+    "currency": "USD",
+    "submittedBy": "Alex Morgan",
+    "items": [
+      {
+        "employeeId": "emp_demo_001",
+        "employeeCode": "NS-1001",
+        "employeeName": "Jordan Lee",
+        "department": "Learning Operations",
+        "grossPay": 5650,
+        "deductions": 1180,
+        "netPay": 4470
+      },
+      {
+        "employeeId": "emp_demo_002",
+        "employeeCode": "NS-1002",
+        "employeeName": "Taylor Morgan",
+        "department": "Administration",
+        "grossPay": 5650,
+        "deductions": 1210,
+        "netPay": 4440,
+        "exception": "Unpaid leave adjustment verified"
+      },
+      {
+        "employeeId": "emp_demo_003",
+        "employeeCode": "NS-1003",
+        "employeeName": "Omar Reed",
+        "department": "Faculty",
+        "grossPay": 8050,
+        "deductions": 1820,
+        "netPay": 6230
+      }
+    ]
+  },
+  {
+    "id": "prun_002",
+    "organizationId": "org_northstar",
+    "periodLabel": "November 2026",
+    "payDate": "2026-11-30",
+    "status": "paid",
+    "employeeCount": 3,
+    "exceptionsCount": 0,
+    "grossTotal": 19350,
+    "deductionsTotal": 4210,
+    "netTotal": 15140,
+    "currency": "USD",
+    "submittedBy": "Alex Morgan",
+    "approvedBy": "Alex Morgan",
+    "items": [
+      {
+        "employeeId": "emp_demo_001",
+        "employeeCode": "NS-1001",
+        "employeeName": "Jordan Lee",
+        "department": "Learning Operations",
+        "grossPay": 5650,
+        "deductions": 1180,
+        "netPay": 4470
+      },
+      {
+        "employeeId": "emp_demo_002",
+        "employeeCode": "NS-1002",
+        "employeeName": "Taylor Morgan",
+        "department": "Administration",
+        "grossPay": 5650,
+        "deductions": 1210,
+        "netPay": 4440
+      },
+      {
+        "employeeId": "emp_demo_003",
+        "employeeCode": "NS-1003",
+        "employeeName": "Omar Reed",
+        "department": "Faculty",
+        "grossPay": 8050,
+        "deductions": 1820,
+        "netPay": 6230
+      }
+    ]
+  },
+  {
+    "id": "prun_003",
+    "organizationId": "org_vertex",
+    "periodLabel": "December 2026",
+    "payDate": "2026-12-30",
+    "status": "approved",
+    "employeeCount": 2,
+    "exceptionsCount": 0,
+    "grossTotal": 24200,
+    "deductionsTotal": 6150,
+    "netTotal": 18050,
+    "currency": "USD",
+    "submittedBy": "Daniel Brooks",
+    "approvedBy": "Alex Morgan",
+    "items": [
+      {
+        "employeeId": "emp_demo_004",
+        "employeeCode": "VX-2001",
+        "employeeName": "Lina Ahmed",
+        "department": "Engineering",
+        "grossPay": 12600,
+        "deductions": 3250,
+        "netPay": 9350
+      },
+      {
+        "employeeId": "emp_demo_005",
+        "employeeCode": "VX-2002",
+        "employeeName": "Marcus Bennett",
+        "department": "Product Design",
+        "grossPay": 11600,
+        "deductions": 2900,
+        "netPay": 8700
+      }
+    ]
+  }
+]

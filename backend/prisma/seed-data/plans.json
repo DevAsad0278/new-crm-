@@ -1,0 +1,59 @@
+[
+  {
+    "id": "plan_starter",
+    "name": "Starter",
+    "description": "Core workspace with up to 2 operational modules for emerging teams.",
+    "monthlyBasePrice": 99,
+    "annualBasePrice": 79,
+    "currency": "USD",
+    "includedModules": [
+      "hr",
+      "staff_tasks"
+    ],
+    "seatLimit": 25,
+    "storageLimitGb": 50,
+    "visible": true,
+    "activeOrganizationsCount": 14
+  },
+  {
+    "id": "plan_professional",
+    "name": "Professional",
+    "description": "Flexible multi-module operating system with role-based workspaces and audit logs.",
+    "monthlyBasePrice": 229,
+    "annualBasePrice": 189,
+    "currency": "USD",
+    "includedModules": [
+      "hr",
+      "payroll",
+      "crm",
+      "lms"
+    ],
+    "seatLimit": 60,
+    "storageLimitGb": 150,
+    "visible": true,
+    "activeOrganizationsCount": 38
+  },
+  {
+    "id": "plan_enterprise",
+    "name": "Enterprise",
+    "description": "Full 9-module suite, custom role matrices, localized currencies, and dedicated support.",
+    "monthlyBasePrice": 449,
+    "annualBasePrice": 379,
+    "currency": "USD",
+    "includedModules": [
+      "hr",
+      "payroll",
+      "crm",
+      "lms",
+      "recruitment",
+      "equipment",
+      "reception",
+      "staff_tasks",
+      "finance"
+    ],
+    "seatLimit": 250,
+    "storageLimitGb": 500,
+    "visible": true,
+    "activeOrganizationsCount": 11
+  }
+]

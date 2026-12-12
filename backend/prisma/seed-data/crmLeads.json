@@ -1,0 +1,192 @@
+[
+  {
+    "id": "lead_001",
+    "organizationId": "org_meridian",
+    "name": "Claire Ashworth",
+    "company": "Alder & Co Logistics",
+    "email": "claire.ashworth@example.com",
+    "phone": "+44 20 7946 0112",
+    "source": "Inbound Web",
+    "ownerName": "Noah Williams",
+    "stage": "proposal",
+    "priority": "high",
+    "estimatedValue": 38500,
+    "currency": "GBP",
+    "lastActivityAt": "2026-12-11T15:00:00Z",
+    "nextFollowUpAt": "2026-12-14",
+    "notes": [
+      {
+        "id": "note_1",
+        "authorName": "Noah Williams",
+        "body": "Sent multi-site enterprise supply agreement draft.",
+        "createdAt": "2026-12-11T15:05:00Z"
+      }
+    ],
+    "stageHistory": [
+      {
+        "stage": "new",
+        "changedBy": "Noah Williams",
+        "changedAt": "2026-11-29T10:00:00Z"
+      },
+      {
+        "stage": "qualified",
+        "changedBy": "Noah Williams",
+        "changedAt": "2026-12-04T14:20:00Z"
+      },
+      {
+        "stage": "proposal",
+        "changedBy": "Noah Williams",
+        "changedAt": "2026-12-11T15:00:00Z"
+      }
+    ]
+  },
+  {
+    "id": "lead_002",
+    "organizationId": "org_meridian",
+    "name": "Henrik Lindqvist",
+    "company": "Nordic Marine Freight",
+    "email": "henrik.lindqvist@example.com",
+    "phone": "+44 20 7946 0421",
+    "source": "Referral",
+    "ownerName": "Noah Williams",
+    "stage": "qualified",
+    "priority": "high",
+    "estimatedValue": 54000,
+    "currency": "GBP",
+    "lastActivityAt": "2026-12-10T11:30:00Z",
+    "nextFollowUpAt": "2026-12-13",
+    "notes": [
+      {
+        "id": "note_2",
+        "authorName": "Noah Williams",
+        "body": "Technical compliance review scheduled with operations.",
+        "createdAt": "2026-12-10T11:32:00Z"
+      }
+    ],
+    "stageHistory": [
+      {
+        "stage": "new",
+        "changedBy": "Noah Williams",
+        "changedAt": "2026-12-03T09:15:00Z"
+      },
+      {
+        "stage": "qualified",
+        "changedBy": "Noah Williams",
+        "changedAt": "2026-12-10T11:30:00Z"
+      }
+    ]
+  },
+  {
+    "id": "lead_003",
+    "organizationId": "org_meridian",
+    "name": "Priya Nair",
+    "company": "Thames Retail Group",
+    "email": "priya.nair@example.com",
+    "phone": "+44 20 7946 0892",
+    "source": "Partner",
+    "ownerName": "Noah Williams",
+    "stage": "contacted",
+    "priority": "medium",
+    "estimatedValue": 19200,
+    "currency": "GBP",
+    "lastActivityAt": "2026-12-09T16:10:00Z",
+    "nextFollowUpAt": "2026-12-15",
+    "notes": [],
+    "stageHistory": [
+      {
+        "stage": "new",
+        "changedBy": "Noah Williams",
+        "changedAt": "2026-12-08T10:00:00Z"
+      },
+      {
+        "stage": "contacted",
+        "changedBy": "Noah Williams",
+        "changedAt": "2026-12-09T16:10:00Z"
+      }
+    ]
+  },
+  {
+    "id": "lead_004",
+    "organizationId": "org_meridian",
+    "name": "Oliver Grant",
+    "company": "Kestrel Manufacturing",
+    "email": "oliver.grant@example.com",
+    "phone": "+44 20 7946 0334",
+    "source": "Event",
+    "ownerName": "Noah Williams",
+    "stage": "new",
+    "priority": "medium",
+    "estimatedValue": 26000,
+    "currency": "GBP",
+    "lastActivityAt": "2026-12-12T08:40:00Z",
+    "nextFollowUpAt": "2026-12-13",
+    "notes": [],
+    "stageHistory": [
+      {
+        "stage": "new",
+        "changedBy": "Noah Williams",
+        "changedAt": "2026-12-12T08:40:00Z"
+      }
+    ]
+  },
+  {
+    "id": "lead_005",
+    "organizationId": "org_meridian",
+    "name": "Sophia Bell",
+    "company": "Cambridge BioLabs",
+    "email": "sophia.bell@example.com",
+    "phone": "+44 20 7946 0750",
+    "source": "Inbound Web",
+    "ownerName": "Noah Williams",
+    "stage": "won",
+    "priority": "high",
+    "estimatedValue": 42000,
+    "currency": "GBP",
+    "lastActivityAt": "2026-12-05T14:00:00Z",
+    "nextFollowUpAt": "2026-12-20",
+    "notes": [
+      {
+        "id": "note_3",
+        "authorName": "Noah Williams",
+        "body": "Signed 12-month retainer.",
+        "createdAt": "2026-12-05T14:05:00Z"
+      }
+    ],
+    "stageHistory": [
+      {
+        "stage": "proposal",
+        "changedBy": "Noah Williams",
+        "changedAt": "2026-12-01T11:00:00Z"
+      },
+      {
+        "stage": "won",
+        "changedBy": "Noah Williams",
+        "changedAt": "2026-12-05T14:00:00Z"
+      }
+    ]
+  },
+  {
+    "id": "lead_006",
+    "organizationId": "org_vertex",
+    "name": "Devon Brooks",
+    "company": "Pacific Cloud Systems",
+    "email": "devon.brooks@example.com",
+    "phone": "+1 555-0322",
+    "source": "Outbound",
+    "ownerName": "Alex Morgan",
+    "stage": "proposal",
+    "priority": "high",
+    "estimatedValue": 64000,
+    "currency": "USD",
+    "lastActivityAt": "2026-12-11T19:00:00Z",
+    "nextFollowUpAt": "2026-12-14",
+    "notes": [],
+    "stageHistory": [
+      {
+        "stage": "proposal",
+        "changedBy": "Alex Morgan",
+        "changedAt": "2026-12-11T19:00:00Z"
+      }
+    ]
+  }
+]

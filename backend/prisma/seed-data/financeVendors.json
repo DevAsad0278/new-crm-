@@ -1,0 +1,24 @@
+[
+  {
+    "id": "vnd_001",
+    "organizationId": "org_meridian",
+    "name": "Mercer & Sons Audit",
+    "category": "Professional Services",
+    "contactEmail": "billing@mercer.example.com",
+    "paymentTerms": "Net 30",
+    "totalSpendYtd": 48500,
+    "currency": "GBP",
+    "status": "active"
+  },
+  {
+    "id": "vnd_002",
+    "organizationId": "org_meridian",
+    "name": "Thames Workspace Facilities",
+    "category": "Facilities",
+    "contactEmail": "ar@thamesworkspace.example.com",
+    "paymentTerms": "Net 15",
+    "totalSpendYtd": 94200,
+    "currency": "GBP",
+    "status": "active"
+  }
+]

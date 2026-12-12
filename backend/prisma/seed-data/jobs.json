@@ -1,0 +1,40 @@
+[
+  {
+    "id": "job_001",
+    "organizationId": "org_meridian",
+    "title": "Commercial Account Executive",
+    "department": "Commercial",
+    "location": "London (Hybrid)",
+    "employmentType": "Full-time",
+    "hiringManager": "Noah Williams",
+    "status": "published",
+    "applicantCount": 18,
+    "openings": 2,
+    "publishedAt": "2026-11-24"
+  },
+  {
+    "id": "job_002",
+    "organizationId": "org_meridian",
+    "title": "Operations Coordinator",
+    "department": "Client Delivery",
+    "location": "London",
+    "employmentType": "Full-time",
+    "hiringManager": "Morgan Ellis",
+    "status": "published",
+    "applicantCount": 11,
+    "openings": 1,
+    "publishedAt": "2026-12-01"
+  },
+  {
+    "id": "job_003",
+    "organizationId": "org_meridian",
+    "title": "Financial Controller",
+    "department": "Finance",
+    "location": "London",
+    "employmentType": "Full-time",
+    "hiringManager": "Eva Chen",
+    "status": "draft",
+    "applicantCount": 0,
+    "openings": 1
+  }
+]

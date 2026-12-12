@@ -1,0 +1,84 @@
+model EquipmentCategory {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  description    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+}
+
+model EquipmentAsset {
+  id                String   @id @default(cuid())
+  organizationId    String
+  assetTag          String
+  name              String
+  category          String
+  serialNumber      String
+  location          String
+  purchaseDate      DateTime
+  purchaseValue     Float
+  currency          String   @default("USD")
+  warrantyEndDate   DateTime
+  status            String   @default("available") // available | assigned | maintenance | retired
+  assigneeId        String?
+  assigneeName      String?
+  handoverConfirmed Boolean?
+  returnDueAt       DateTime?
+  retiredReason     String?
+  retiredAt         DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  assignments EquipmentAssignment[]
+  maintenance EquipmentMaintenance[]
+
+  @@unique([organizationId, assetTag])
+  @@index([organizationId])
+  @@index([organizationId, status])
+}
+
+model EquipmentAssignment {
+  id                String    @id @default(cuid())
+  organizationId    String
+  assetId           String
+  asset             EquipmentAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  assigneeId        String?
+  assigneeName      String
+  handoverConfirmed Boolean   @default(false)
+  assignedAt        DateTime  @default(now())
+  returnDueAt       DateTime?
+  returnedAt        DateTime?
+  returnCondition   String?
+  notes             String?
+  status            String    @default("active") // active | returned
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([organizationId])
+  @@index([assetId])
+}
+
+model EquipmentMaintenance {
+  id            String   @id @default(cuid())
+  organizationId String
+  assetId       String
+  asset         EquipmentAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  assetTag      String
+  assetName     String
+  issue         String
+  vendor        String
+  scheduledDate DateTime
+  completedAt   DateTime?
+  cost          Float    @default(0)
+  currency      String   @default("USD")
+  status        String   @default("scheduled") // scheduled | in_progress | completed
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([organizationId])
+  @@index([assetId])
+}

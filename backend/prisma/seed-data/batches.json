@@ -1,0 +1,35 @@
+[
+  {
+    "id": "batch_001",
+    "organizationId": "org_northstar",
+    "name": "Cohort Winter 2026-A",
+    "courseTitle": "Workplace Communication",
+    "trainerName": "Omar Reed",
+    "startDate": "2026-11-01",
+    "endDate": "2026-12-20",
+    "studentCount": 44,
+    "status": "active"
+  },
+  {
+    "id": "batch_002",
+    "organizationId": "org_northstar",
+    "name": "Cohort Winter 2026-B",
+    "courseTitle": "Introduction to Project Planning",
+    "trainerName": "Omar Reed",
+    "startDate": "2026-11-15",
+    "endDate": "2027-01-15",
+    "studentCount": 38,
+    "status": "active"
+  },
+  {
+    "id": "batch_003",
+    "organizationId": "org_northstar",
+    "name": "Cohort Q1 2027",
+    "courseTitle": "Workplace Communication",
+    "trainerName": "Omar Reed",
+    "startDate": "2027-01-10",
+    "endDate": "2027-02-28",
+    "studentCount": 25,
+    "status": "upcoming"
+  }
+]

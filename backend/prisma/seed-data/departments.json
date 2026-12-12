@@ -1,0 +1,47 @@
+[
+  {
+    "id": "dept_ns_learn",
+    "organizationId": "org_northstar",
+    "name": "Learning Operations",
+    "code": "LOPS",
+    "headName": "Sara Khan",
+    "memberCount": 11,
+    "location": "Boston HQ"
+  },
+  {
+    "id": "dept_ns_faculty",
+    "organizationId": "org_northstar",
+    "name": "Faculty",
+    "code": "FAC",
+    "headName": "Omar Reed",
+    "memberCount": 9,
+    "location": "Boston HQ"
+  },
+  {
+    "id": "dept_ns_admin",
+    "organizationId": "org_northstar",
+    "name": "Administration",
+    "code": "ADM",
+    "headName": "Taylor Morgan",
+    "memberCount": 8,
+    "location": "Boston HQ"
+  },
+  {
+    "id": "dept_vx_eng",
+    "organizationId": "org_vertex",
+    "name": "Engineering",
+    "code": "ENG",
+    "headName": "Daniel Brooks",
+    "memberCount": 22,
+    "location": "San Francisco"
+  },
+  {
+    "id": "dept_vx_design",
+    "organizationId": "org_vertex",
+    "name": "Product Design",
+    "code": "DES",
+    "headName": "Marcus Bennett",
+    "memberCount": 8,
+    "location": "Remote"
+  }
+]

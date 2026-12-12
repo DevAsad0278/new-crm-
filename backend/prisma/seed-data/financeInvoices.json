@@ -1,0 +1,94 @@
+[
+  {
+    "id": "finv_001",
+    "organizationId": "org_meridian",
+    "invoiceNumber": "INV-2026-0412",
+    "counterpartyName": "Cambridge BioLabs",
+    "counterpartyEmail": "ap@cambridgebio.example.com",
+    "issuedAt": "2026-12-05",
+    "dueAt": "2027-01-04",
+    "subtotal": 35000,
+    "taxAmount": 7000,
+    "totalAmount": 42000,
+    "amountPaid": 42000,
+    "currency": "GBP",
+    "status": "paid",
+    "lineItems": [
+      {
+        "description": "Annual Trade Advisory Retainer",
+        "quantity": 1,
+        "unitPrice": 35000,
+        "total": 35000
+      }
+    ],
+    "payments": [
+      {
+        "id": "pay_001",
+        "paidAt": "2026-12-10",
+        "method": "Faster Payments BACS",
+        "amount": 42000
+      }
+    ]
+  },
+  {
+    "id": "finv_002",
+    "organizationId": "org_meridian",
+    "invoiceNumber": "INV-2026-0415",
+    "counterpartyName": "Alder & Co Logistics",
+    "counterpartyEmail": "accounts@alder.example.com",
+    "issuedAt": "2026-11-10",
+    "dueAt": "2026-12-10",
+    "subtotal": 24000,
+    "taxAmount": 4800,
+    "totalAmount": 28800,
+    "amountPaid": 14400,
+    "currency": "GBP",
+    "status": "overdue",
+    "lineItems": [
+      {
+        "description": "Customs Compliance Audit Phase 1",
+        "quantity": 1,
+        "unitPrice": 18000,
+        "total": 18000
+      },
+      {
+        "description": "Regional Briefing Workshop",
+        "quantity": 2,
+        "unitPrice": 3000,
+        "total": 6000
+      }
+    ],
+    "payments": [
+      {
+        "id": "pay_002",
+        "paidAt": "2026-11-24",
+        "method": "CHAPS Wire",
+        "amount": 14400
+      }
+    ]
+  },
+  {
+    "id": "finv_003",
+    "organizationId": "org_meridian",
+    "invoiceNumber": "INV-2026-0418",
+    "counterpartyName": "Thames Retail Group",
+    "counterpartyEmail": "finance@thamesretail.example.com",
+    "issuedAt": "2026-12-11",
+    "dueAt": "2027-01-10",
+    "subtotal": 16000,
+    "taxAmount": 3200,
+    "totalAmount": 19200,
+    "amountPaid": 0,
+    "currency": "GBP",
+    "status": "issued",
+    "lineItems": [
+      {
+        "description": "Q1 Procurement Benchmark Study",
+        "quantity": 1,
+        "unitPrice": 16000,
+        "total": 16000
+      }
+    ],
+    "payments": []
+  }
+]

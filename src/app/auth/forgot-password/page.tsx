@@ -17,6 +17,7 @@ const schema = z.object({
 
 export default function ForgotPasswordPage() {
   const [message, setMessage] = React.useState<string | null>(null);
+  const [devResetToken, setDevResetToken] = React.useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -24,8 +25,12 @@ export default function ForgotPasswordPage() {
   } = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema) });
 
   const onSubmit = async (values: z.infer<typeof schema>) => {
-    const res = await apiClient.post<{ ok: boolean; message: string }>("/api/v1/auth/forgot-password", values);
+    const res = await apiClient.post<{ ok: boolean; message: string; devResetToken?: string }>(
+      "/api/v1/auth/forgot-password",
+      values
+    );
     setMessage(res.message);
+    setDevResetToken(res.devResetToken ?? null);
   };
 
   return (
@@ -45,9 +50,16 @@ export default function ForgotPasswordPage() {
                 <span>{message}</span>
               </div>
               <div className="flex justify-between text-xs">
-                <Link href="/auth/reset-password?token=valid-demo" className="font-medium text-primary hover:underline">
-                  Preview reset password form
-                </Link>
+                {devResetToken ? (
+                  <Link
+                    href={`/auth/reset-password?token=${encodeURIComponent(devResetToken)}`}
+                    className="font-medium text-primary hover:underline"
+                  >
+                    Continue to reset password
+                  </Link>
+                ) : (
+                  <span />
+                )}
                 <Link href="/auth/sign-in" className="text-muted-foreground hover:text-foreground">
                   Back to sign in
                 </Link>

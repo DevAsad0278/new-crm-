@@ -1,0 +1,140 @@
+model FinanceAccount {
+  id               String   @id @default(cuid())
+  organizationId   String
+  code             String
+  name             String
+  type             String   // Asset | Liability | Equity | Revenue | Expense
+  balance          Float    @default(0)
+  currency         String   @default("USD")
+  lastReconciledAt DateTime @default(now())
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+model FinanceInvoice {
+  id                String   @id @default(cuid())
+  organizationId    String
+  invoiceNumber     String
+  counterpartyName  String
+  counterpartyEmail String
+  issuedAt          DateTime @default(now())
+  dueAt             DateTime
+  subtotal          Float    @default(0)
+  taxAmount         Float    @default(0)
+  totalAmount       Float    @default(0)
+  amountPaid        Float    @default(0)
+  currency          String   @default("USD")
+  status            String   @default("draft") // draft | issued | partially_paid | paid | overdue | void
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  lineItems FinanceInvoiceLineItem[]
+  payments  FinanceInvoicePayment[]
+
+  @@unique([organizationId, invoiceNumber])
+  @@index([organizationId])
+  @@index([organizationId, status])
+}
+
+model FinanceInvoiceLineItem {
+  id          String         @id @default(cuid())
+  invoiceId   String
+  invoice     FinanceInvoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  description String
+  quantity    Float
+  unitPrice   Float
+  total       Float
+
+  @@index([invoiceId])
+}
+
+model FinanceInvoicePayment {
+  id        String         @id @default(cuid())
+  invoiceId String
+  invoice   FinanceInvoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  paidAt    DateTime       @default(now())
+  method    String
+  amount    Float
+
+  @@index([invoiceId])
+}
+
+model FinanceExpense {
+  id                String   @id @default(cuid())
+  organizationId    String
+  title             String
+  submittedByUserId String?
+  submittedBy       String
+  category          String
+  costCenter        String
+  amount            Float
+  currency          String   @default("USD")
+  incurredAt        DateTime @default(now())
+  receiptFileName   String?
+  status            String   @default("pending_approval") // draft | pending_approval | approved | reimbursed | rejected
+  reviewedByUserId  String?
+  reviewedAt        DateTime?
+  rejectionReason   String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([organizationId])
+  @@index([organizationId, status])
+}
+
+model FinanceVendor {
+  id            String   @id @default(cuid())
+  organizationId String
+  name          String
+  category      String
+  contactEmail  String
+  paymentTerms  String
+  totalSpendYtd Float    @default(0)
+  currency      String   @default("USD")
+  status        String   @default("active") // active | on_hold
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([organizationId])
+}
+
+model FinanceBudget {
+  id                String   @id @default(cuid())
+  organizationId    String
+  department        String
+  category          String
+  period            String
+  allocatedAmount   Float
+  actualAmount      Float    @default(0)
+  approvalThreshold Float    @default(1000)
+  currency          String   @default("USD")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  transactions FinanceTransaction[]
+
+  @@index([organizationId])
+}
+
+model FinanceTransaction {
+  id             String         @id @default(cuid())
+  organizationId String
+  reference      String
+  date           DateTime       @default(now())
+  description    String
+  accountName    String
+  type           String         // credit | debit
+  amount         Float
+  currency       String         @default("USD")
+  status         String         @default("posted") // posted | pending | reversed
+  budgetId       String?
+  budget         FinanceBudget? @relation(fields: [budgetId], references: [id], onDelete: SetNull)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@unique([organizationId, reference])
+  @@index([organizationId])
+}

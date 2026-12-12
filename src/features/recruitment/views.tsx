@@ -19,7 +19,7 @@ import { DrawerForm, PrivacyNoticeBanner } from "@/components/forms";
 import { ErrorState, LoadingSkeleton } from "@/components/feedback";
 import { Badge, Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input, Label } from "@/components/ui/input";
+import { Input, Label, SelectNative } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/overlays";
 import type { CandidateRecord, InterviewRecord, JobOpeningRecord } from "@/types/crm-recruitment";
 
@@ -217,13 +217,26 @@ export function RecruitmentCandidatesView() {
 export function RecruitmentCandidateDetailView() {
   const params = useParams<{ candidateId: string }>();
   const { organization, membership } = useWorkspace();
+  const queryClient = useQueryClient();
+  const { addToast } = useUiStore();
   const canReadRestricted = hasPermission(membership, "recruitment.feedback.read");
+  const canManage = hasPermission(membership, "recruitment.job.manage");
 
   const canAccess = useCanAccessModule("recruitment");
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: queryKeys.org.moduleData(organization.id, "recruitment", `cand-${params.candidateId}`),
     queryFn: () => apiClient.get<{ candidate: CandidateRecord }>(`/api/v1/organizations/${organization.id}/recruitment/candidates/${params.candidateId}`),
     enabled: canAccess,
+  });
+
+  const stageMutation = useMutation({
+    mutationFn: (stage: string) =>
+      apiClient.patch(`/api/v1/organizations/${organization.id}/recruitment/candidates/${params.candidateId}`, { stage }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "recruitment", `cand-${params.candidateId}`) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "recruitment", "candidates") });
+      addToast({ title: "Candidate stage updated", variant: "success" });
+    },
   });
 
   if (!canAccess) return <ModuleAccessGuard moduleKey="recruitment">{null}</ModuleAccessGuard>;
@@ -239,6 +252,21 @@ export function RecruitmentCandidateDetailView() {
         title={c.name}
         description={`${c.jobTitle} · Applied ${formatDate(c.appliedAt)}`}
         badge={<StatusBadge status={c.stage} />}
+        actions={
+          canManage ? (
+            <SelectNative
+              aria-label="Update candidate stage"
+              value={c.stage}
+              disabled={stageMutation.isPending}
+              onChange={(e) => stageMutation.mutate(e.target.value)}
+              className="h-8 w-40 text-xs"
+            >
+              {(["applied", "screening", "interview", "offer", "hired", "rejected"] as const).map((st) => (
+                <option key={st} value={st}>{st}</option>
+              ))}
+            </SelectNative>
+          ) : null
+        }
       />
 
       <Tabs defaultValue="overview">
@@ -345,6 +373,7 @@ export function RecruitmentJobDetailView() {
 
 interface RecruitmentSecondaryItem {
   id: string;
+  candidateId?: string;
   candidateName?: string;
   name?: string;
   jobTitle: string;
@@ -353,20 +382,108 @@ interface RecruitmentSecondaryItem {
   scheduledAt?: string;
   timezone?: string;
   format?: string;
+  compensation?: string;
+  startDate?: string;
+}
+
+interface RecruitmentReportsResponse {
+  totalJobs: number;
+  publishedJobs: number;
+  totalCandidates: number;
+  totalInterviews: number;
+  upcomingInterviews: number;
+  offersPending: number;
+  offersAccepted: number;
+  byStage: { stage: string; count: number }[];
+  byDepartment: { department: string; openJobs: number; applicants: number }[];
 }
 
 export function RecruitmentSecondaryView({ kind }: { kind: "interviews" | "offers" | "reports" }) {
-  const { organization } = useWorkspace();
+  const { organization, membership } = useWorkspace();
+  const queryClient = useQueryClient();
+  const { addToast } = useUiStore();
   const canAccess = useCanAccessModule("recruitment");
+  const canManage = hasPermission(membership, "recruitment.job.manage");
+
+  const reportsQuery = useQuery({
+    queryKey: queryKeys.org.moduleData(organization.id, "recruitment", "reports"),
+    queryFn: () => apiClient.get<RecruitmentReportsResponse>(`/api/v1/organizations/${organization.id}/recruitment/reports`),
+    enabled: canAccess && kind === "reports",
+  });
+
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: queryKeys.org.moduleData(organization.id, "recruitment", kind),
     queryFn: () =>
       apiClient.get<{ items: RecruitmentSecondaryItem[] }>(
-        `/api/v1/organizations/${organization.id}/recruitment/${kind === "interviews" ? "interviews" : "candidates"}`
+        `/api/v1/organizations/${organization.id}/recruitment/${kind === "interviews" ? "interviews" : "offers"}`,
       ),
-    enabled: canAccess,
+    enabled: canAccess && kind !== "reports",
   });
+
+  const interviewMutation = useMutation({
+    mutationFn: ({ id, status }: { id: string; status: string }) =>
+      apiClient.patch(`/api/v1/organizations/${organization.id}/recruitment/interviews/${id}`, { status }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "recruitment", "interviews") });
+      addToast({ title: "Interview updated", variant: "success" });
+    },
+  });
+
+  const offerMutation = useMutation({
+    mutationFn: ({ candidateId, status }: { candidateId: string; status: string }) =>
+      apiClient.patch(`/api/v1/organizations/${organization.id}/recruitment/offers/${candidateId}`, { status }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "recruitment", "offers") });
+      addToast({ title: "Offer updated", variant: "success" });
+    },
+  });
+
   if (!canAccess) return <ModuleAccessGuard moduleKey="recruitment">{null}</ModuleAccessGuard>;
+
+  if (kind === "reports") {
+    if (reportsQuery.isLoading) return <LoadingSkeleton variant="dashboard" />;
+    if (reportsQuery.error || !reportsQuery.data) {
+      return <ErrorState error={reportsQuery.error} onRetry={() => reportsQuery.refetch()} />;
+    }
+    const r = reportsQuery.data;
+    return (
+      <ModuleAccessGuard moduleKey="recruitment">
+        <ModuleNavigation moduleKey="recruitment" />
+        <PageHeader title="Recruitment · Reports" description={`Hiring funnel & requisitions for ${organization.name}`} />
+        <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard label="Published Jobs" value={r.publishedJobs} hint={`${r.totalJobs} total`} icon={Briefcase} />
+          <StatCard label="Total Candidates" value={r.totalCandidates} icon={Users} />
+          <StatCard label="Upcoming Interviews" value={r.upcomingInterviews} hint={`${r.totalInterviews} total`} icon={Calendar} />
+          <StatCard label="Offers Accepted" value={r.offersAccepted} hint={`${r.offersPending} pending`} icon={FileCheck} />
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          <Card>
+            <CardContent className="p-5 divide-y divide-border text-xs">
+              <p className="pb-2 text-sm font-semibold">Candidates by Stage</p>
+              {r.byStage.map((s) => (
+                <div key={s.stage} className="flex items-center justify-between py-2">
+                  <StatusBadge status={s.stage} />
+                  <span className="font-semibold tabular-nums">{s.count}</span>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-5 divide-y divide-border text-xs">
+              <p className="pb-2 text-sm font-semibold">Department Pipeline</p>
+              {r.byDepartment.map((d) => (
+                <div key={d.department} className="flex items-center justify-between py-2">
+                  <span className="font-semibold">{d.department}</span>
+                  <span className="text-muted-foreground tabular-nums">{d.openJobs} open · {d.applicants} applicants</span>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </div>
+      </ModuleAccessGuard>
+    );
+  }
+
   if (isLoading) return <LoadingSkeleton variant="table" />;
   if (error || !data) return <ErrorState error={error} onRetry={() => refetch()} />;
 
@@ -377,7 +494,7 @@ export function RecruitmentSecondaryView({ kind }: { kind: "interviews" | "offer
       <div className="grid gap-4 md:grid-cols-2">
         {data.items.map((item) => (
           <Card key={item.id}>
-            <CardContent className="p-5 space-y-1.5 text-xs">
+            <CardContent className="p-5 space-y-2 text-xs">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-semibold">{item.candidateName ?? item.name}</span>
                 <StatusBadge status={item.status ?? item.stage ?? "pending"} />
@@ -387,6 +504,31 @@ export function RecruitmentSecondaryView({ kind }: { kind: "interviews" | "offer
                 <p className="text-muted-foreground">
                   {formatDateTime(item.scheduledAt, item.timezone)} ({item.format})
                 </p>
+              )}
+              {item.compensation && (
+                <p className="text-muted-foreground">
+                  {item.compensation}{item.startDate ? ` · Start ${formatDate(item.startDate)}` : ""}
+                </p>
+              )}
+              {kind === "interviews" && canManage && item.status === "scheduled" && (
+                <div className="flex gap-2 pt-1">
+                  <Button size="sm" variant="outline" onClick={() => interviewMutation.mutate({ id: item.id, status: "completed" })}>
+                    Complete
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => interviewMutation.mutate({ id: item.id, status: "cancelled" })}>
+                    Cancel
+                  </Button>
+                </div>
+              )}
+              {kind === "offers" && canManage && item.status === "pending" && item.candidateId && (
+                <div className="flex gap-2 pt-1">
+                  <Button size="sm" variant="outline" onClick={() => offerMutation.mutate({ candidateId: item.candidateId!, status: "accepted" })}>
+                    Mark Accepted
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => offerMutation.mutate({ candidateId: item.candidateId!, status: "declined" })}>
+                    Declined
+                  </Button>
+                </div>
               )}
             </CardContent>
           </Card>

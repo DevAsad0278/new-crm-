@@ -1,0 +1,251 @@
+// ===== Core: identity, tenancy, access, subscription =====
+// Ids are strings (cuid by default; seeded fixtures keep their readable ids).
+
+model User {
+  id              String    @id @default(cuid())
+  name            String
+  email           String    @unique
+  passwordHash    String
+  title           String    @default("")
+  avatarInitials  String    @default("")
+  isPlatformAdmin Boolean   @default(false)
+  emailVerified   Boolean   @default(false)
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  lastLoginAt     DateTime?
+
+  memberships         Membership[]
+  passwordResetTokens PasswordResetToken[]
+  ownedOrganizations  Organization[]       @relation("OrgOwner")
+}
+
+model Organization {
+  id             String   @id @default(cuid())
+  slug           String   @unique
+  name           String
+  legalName      String?
+  industry       String   @default("Services")
+  orgType        String   @default("business") // business | education | other
+  country        String   @default("United States")
+  timezone       String   @default("America/New_York")
+  locale         String   @default("en-US")
+  currency       String   @default("USD")
+  dateFormat     String   @default("MMM d, yyyy")
+  status         String   @default("active") // active | suspended
+  logoText       String?
+  seatLimit      Int      @default(50)
+  storageUsedGb  Float    @default(0)
+  storageLimitGb Float    @default(100)
+  studentCount   Int?
+  studentLimit   Int?
+  ownerId        String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  lastActivityAt DateTime @default(now())
+
+  owner         User?              @relation("OrgOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  memberships   Membership[]
+  roles         Role[]
+  invitations   Invitation[]
+  subscription  Subscription?
+  invoices      BillingInvoice[]
+  notifications Notification[]
+  auditEvents   AuditEvent[]
+}
+
+model Membership {
+  id             String   @id @default(cuid())
+  userId         String
+  organizationId String
+  title          String   @default("")
+  department     String   @default("")
+  departmentId   String   @default("")
+  status         String   @default("active") // active | deactivated
+  // per-module role hints used by the UI
+  lmsRole        String?
+  tasksRole      String?
+  receptionRole  String?
+  hrRole         String?
+  joinedAt       DateTime @default(now())
+  lastActiveAt   DateTime @default(now())
+
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  roles        MembershipRole[]
+
+  @@unique([userId, organizationId])
+  @@index([organizationId])
+}
+
+model Role {
+  id             String  @id @default(cuid())
+  organizationId String
+  name           String
+  description    String  @default("")
+  isSystem       Boolean @default(false)
+  permissions    String[] // e.g. "*", "hr.*", "hr.employee.read"
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  members      MembershipRole[]
+
+  @@unique([organizationId, name])
+}
+
+model MembershipRole {
+  membershipId String
+  roleId       String
+  membership   Membership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([membershipId, roleId])
+}
+
+model Invitation {
+  id             String   @id @default(cuid())
+  organizationId String
+  email          String
+  invitedById    String?
+  invitedByName  String
+  roles          String[] // role names
+  department     String?
+  status         String   @default("pending") // pending | accepted | expired | revoked
+  tokenHash      String   @unique
+  token          String   @unique // plain token kept so admins can copy invite link (manual delivery, no email provider)
+  sentAt         DateTime @default(now())
+  expiresAt      DateTime
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ----- Plans / subscriptions (manually managed by platform super admin; no payment gateway) -----
+
+model Plan {
+  id               String  @id @default(cuid())
+  name             String
+  description      String  @default("")
+  monthlyBasePrice Float
+  annualBasePrice  Float
+  currency         String  @default("USD")
+  includedModules  String[]
+  seatLimit        Int
+  storageLimitGb   Int
+  visible          Boolean @default(true)
+
+  subscriptions Subscription[]
+}
+
+model Subscription {
+  id                 String   @id @default(cuid())
+  organizationId     String   @unique
+  planId             String
+  status             String   @default("active") // EntitlementStatus
+  billingInterval    String   @default("monthly")
+  currency           String   @default("USD")
+  monthlyTotal       Float    @default(0)
+  currentPeriodStart DateTime @default(now())
+  currentPeriodEnd   DateTime
+  seatLimit          Int      @default(50)
+  studentLimit       Int?
+  storageLimitGb     Int      @default(100)
+  notes              String?
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  plan         Plan                @relation(fields: [planId], references: [id])
+  entitlements ModuleEntitlement[]
+  changeRequests SubscriptionChangeRequest[]
+}
+
+model ModuleEntitlement {
+  id             String    @id @default(cuid())
+  subscriptionId String
+  module         String // hr | payroll | crm | lms | recruitment | equipment | reception | staff_tasks | finance
+  status         String    @default("active") // active | trialing | past_due | suspended | expired | cancelled
+  expiresAt      DateTime?
+  trialEndsAt    DateTime?
+  limits         Json?
+
+  subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@unique([subscriptionId, module])
+}
+
+// Organization owners request plan/module changes; the platform super admin applies them manually.
+model SubscriptionChangeRequest {
+  id              String   @id @default(cuid())
+  subscriptionId  String
+  requestedById   String?
+  requestedByName String
+  planId          String
+  modules         String[]
+  billingInterval String   @default("monthly")
+  status          String   @default("pending") // pending | applied | rejected
+  note            String?
+  createdAt       DateTime @default(now())
+  resolvedAt      DateTime?
+
+  subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+}
+
+model BillingInvoice {
+  id             String   @id @default(cuid())
+  organizationId String
+  invoiceNumber  String   @unique
+  issuedAt       DateTime
+  dueAt          DateTime
+  amount         Float
+  currency       String   @default("USD")
+  status         String   @default("open") // paid | open | failed | void  (set manually by platform admin)
+  description    String   @default("")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+}
+
+model Notification {
+  id             String   @id @default(cuid())
+  organizationId String
+  userId         String? // null = visible to all members of the org
+  title          String
+  message        String
+  category       String   @default("system")
+  read           Boolean  @default(false)
+  href           String?
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
+}
+
+model AuditEvent {
+  id               String   @id @default(cuid())
+  organizationId   String?
+  organizationName String?
+  actorId          String
+  actorName        String
+  actorRole        String
+  action           String
+  target           String
+  outcome          String   @default("success") // success | denied | failed
+  correlationId    String
+  timestamp        DateTime @default(now())
+  metadata         Json?
+
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, timestamp])
+}

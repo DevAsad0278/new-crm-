@@ -1,0 +1,220 @@
+[
+  {
+    "id": "task_demo_001",
+    "organizationId": "org_meridian",
+    "title": "Prepare monthly client report",
+    "description": "Compile the approved sales and activity figures for December stakeholder review.",
+    "assigneeName": "Riley Chen",
+    "assigneeId": "user_riley",
+    "createdByName": "Morgan Ellis",
+    "department": "Client Delivery",
+    "category": "Client Reporting",
+    "priority": "high",
+    "status": "in_progress",
+    "startAt": "2026-12-10",
+    "dueAt": "2026-12-16",
+    "progress": 60,
+    "requiresReview": true,
+    "relatedRecord": {
+      "module": "crm",
+      "label": "Cambridge BioLabs (Won)",
+      "href": "/crm/companies"
+    },
+    "checklist": [
+      {
+        "id": "chk_1",
+        "label": "Verify Q4 activity totals with CRM",
+        "done": true
+      },
+      {
+        "id": "chk_2",
+        "label": "Attach executive KPI summary",
+        "done": true
+      },
+      {
+        "id": "chk_3",
+        "label": "Submit PDF pack for manager review",
+        "done": false
+      }
+    ],
+    "comments": [
+      {
+        "id": "tcom_1",
+        "authorName": "Morgan Ellis",
+        "authorRole": "Team Manager",
+        "body": "Please include the regional split from November.",
+        "createdAt": "2026-12-11T09:20:00Z"
+      }
+    ],
+    "activities": [
+      {
+        "id": "tact_1",
+        "actorName": "Morgan Ellis",
+        "summary": "Created task and assigned to Riley Chen",
+        "timestamp": "2026-12-10T08:30:00Z"
+      },
+      {
+        "id": "tact_2",
+        "actorName": "Riley Chen",
+        "summary": "Moved status from To Do to In Progress (60%)",
+        "timestamp": "2026-12-11T14:15:00Z"
+      }
+    ]
+  },
+  {
+    "id": "task_demo_002",
+    "organizationId": "org_meridian",
+    "title": "Review onboarding checklist",
+    "description": "Confirm that the new team member has completed workspace, badge, and security setup.",
+    "assigneeName": "Sam Taylor",
+    "assigneeId": "user_morgan",
+    "createdByName": "Morgan Ellis",
+    "department": "Workplace Operations",
+    "category": "Onboarding",
+    "priority": "medium",
+    "status": "todo",
+    "startAt": "2026-12-12",
+    "dueAt": "2026-12-18",
+    "progress": 0,
+    "requiresReview": false,
+    "checklist": [
+      {
+        "id": "chk_4",
+        "label": "Issue floor access card",
+        "done": false
+      },
+      {
+        "id": "chk_5",
+        "label": "Verify MFA enrollment",
+        "done": false
+      }
+    ],
+    "comments": [],
+    "activities": [
+      {
+        "id": "tact_3",
+        "actorName": "Morgan Ellis",
+        "summary": "Created task with due date 2026-12-18",
+        "timestamp": "2026-12-12T08:00:00Z"
+      }
+    ]
+  },
+  {
+    "id": "task_demo_003",
+    "organizationId": "org_meridian",
+    "title": "Q4 Vendor Contract Audit",
+    "description": "Cross-check signed supplier addenda against approved finance thresholds.",
+    "assigneeName": "Riley Chen",
+    "assigneeId": "user_riley",
+    "createdByName": "Morgan Ellis",
+    "department": "Client Delivery",
+    "category": "Compliance",
+    "priority": "urgent",
+    "status": "in_review",
+    "startAt": "2026-12-06",
+    "dueAt": "2026-12-12",
+    "progress": 100,
+    "requiresReview": true,
+    "checklist": [
+      {
+        "id": "chk_6",
+        "label": "Reconcile top 10 supplier agreements",
+        "done": true
+      },
+      {
+        "id": "chk_7",
+        "label": "Flag expiring SLA clauses",
+        "done": true
+      }
+    ],
+    "comments": [
+      {
+        "id": "tcom_2",
+        "authorName": "Riley Chen",
+        "authorRole": "Staff Member",
+        "body": "Completed and submitted for approval.",
+        "createdAt": "2026-12-12T10:04:00Z"
+      }
+    ],
+    "activities": [
+      {
+        "id": "tact_4",
+        "actorName": "Riley Chen",
+        "summary": "Submitted task for manager review",
+        "timestamp": "2026-12-12T10:05:00Z"
+      }
+    ]
+  },
+  {
+    "id": "task_demo_004",
+    "organizationId": "org_meridian",
+    "title": "Front-desk badge printer calibration",
+    "description": "Waiting on replacement thermal ribbon shipment from vendor.",
+    "assigneeName": "Morgan Ellis",
+    "assigneeId": "user_morgan",
+    "createdByName": "Morgan Ellis",
+    "department": "Workplace Operations",
+    "category": "Facilities",
+    "priority": "medium",
+    "status": "blocked",
+    "startAt": "2026-12-05",
+    "dueAt": "2026-12-10",
+    "progress": 35,
+    "requiresReview": false,
+    "checklist": [
+      {
+        "id": "chk_8",
+        "label": "Order replacement thermal cartridges",
+        "done": true
+      },
+      {
+        "id": "chk_9",
+        "label": "Run alignment diagnostic",
+        "done": false
+      }
+    ],
+    "comments": [],
+    "activities": [
+      {
+        "id": "tact_5",
+        "actorName": "Morgan Ellis",
+        "summary": "Marked task Blocked awaiting courier delivery",
+        "timestamp": "2026-12-09T16:40:00Z"
+      }
+    ]
+  },
+  {
+    "id": "task_demo_005",
+    "organizationId": "org_meridian",
+    "title": "Archive November visitor logs",
+    "description": "Export monthly visitor summary in compliance with 90-day retention policy.",
+    "assigneeName": "Riley Chen",
+    "assigneeId": "user_riley",
+    "createdByName": "Morgan Ellis",
+    "department": "Workplace Operations",
+    "category": "Compliance",
+    "priority": "low",
+    "status": "completed",
+    "startAt": "2026-12-01",
+    "dueAt": "2026-12-05",
+    "progress": 100,
+    "requiresReview": true,
+    "reviewNote": "Approved — retention archive verified.",
+    "checklist": [
+      {
+        "id": "chk_10",
+        "label": "Verify PII redaction settings",
+        "done": true
+      }
+    ],
+    "comments": [],
+    "activities": [
+      {
+        "id": "tact_6",
+        "actorName": "Morgan Ellis",
+        "summary": "Approved completion",
+        "timestamp": "2026-12-05T11:20:00Z"
+      }
+    ]
+  }
+]

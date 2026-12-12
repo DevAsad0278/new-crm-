@@ -1,0 +1,31 @@
+[
+  {
+    "id": "int_001",
+    "organizationId": "org_meridian",
+    "candidateId": "cand_002",
+    "candidateName": "Elena Rostova",
+    "jobTitle": "Commercial Account Executive",
+    "panel": [
+      "Noah Williams",
+      "Alex Morgan"
+    ],
+    "scheduledAt": "2026-12-14T14:00:00Z",
+    "timezone": "Europe/London",
+    "format": "Video",
+    "status": "scheduled"
+  },
+  {
+    "id": "int_002",
+    "organizationId": "org_meridian",
+    "candidateId": "cand_003",
+    "candidateName": "Liam Gallagher",
+    "jobTitle": "Operations Coordinator",
+    "panel": [
+      "Morgan Ellis"
+    ],
+    "scheduledAt": "2026-12-15T11:00:00Z",
+    "timezone": "Europe/London",
+    "format": "On-site",
+    "status": "scheduled"
+  }
+]

@@ -167,6 +167,23 @@ export interface SubscriptionChangePreview {
   limitChanges: string[];
 }
 
+export interface SubscriptionChangeRequest {
+  id: string;
+  subscriptionId: string;
+  requestedById?: string;
+  requestedByName: string;
+  planId: string;
+  modules: ModuleKey[];
+  billingInterval: "monthly" | "annual";
+  status: "pending" | "applied" | "rejected";
+  note?: string;
+  createdAt: string;
+  resolvedAt?: string;
+  organizationId?: string;
+  organizationName?: string;
+  planName?: string;
+}
+
 export interface BillingInvoice {
   id: string;
   organizationId: string;

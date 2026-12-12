@@ -1,0 +1,70 @@
+[
+  {
+    "id": "att_001",
+    "organizationId": "org_northstar",
+    "employeeId": "emp_demo_001",
+    "employeeName": "Jordan Lee",
+    "department": "Learning Operations",
+    "date": "2026-12-12",
+    "clockIn": "08:57",
+    "clockOut": "17:32",
+    "timezone": "America/New_York",
+    "status": "present",
+    "workHours": 8.5
+  },
+  {
+    "id": "att_002",
+    "organizationId": "org_northstar",
+    "employeeId": "emp_demo_002",
+    "employeeName": "Taylor Morgan",
+    "department": "Administration",
+    "date": "2026-12-12",
+    "clockIn": null,
+    "clockOut": null,
+    "timezone": "America/New_York",
+    "status": "absent",
+    "workHours": 0,
+    "exceptionNote": "Approved Annual Leave"
+  },
+  {
+    "id": "att_003",
+    "organizationId": "org_northstar",
+    "employeeId": "emp_demo_003",
+    "employeeName": "Omar Reed",
+    "department": "Faculty",
+    "date": "2026-12-12",
+    "clockIn": "09:24",
+    "clockOut": null,
+    "timezone": "America/New_York",
+    "status": "missing_punch",
+    "workHours": 6,
+    "exceptionNote": "Missing clock-out from live seminar"
+  },
+  {
+    "id": "att_004",
+    "organizationId": "org_vertex",
+    "employeeId": "emp_demo_004",
+    "employeeName": "Lina Ahmed",
+    "department": "Engineering",
+    "date": "2026-12-12",
+    "clockIn": "09:28",
+    "clockOut": "18:05",
+    "timezone": "America/Los_Angeles",
+    "status": "remote",
+    "workHours": 8.6
+  },
+  {
+    "id": "att_005",
+    "organizationId": "org_vertex",
+    "employeeId": "emp_demo_005",
+    "employeeName": "Marcus Bennett",
+    "department": "Product Design",
+    "date": "2026-12-12",
+    "clockIn": "09:42",
+    "clockOut": "17:55",
+    "timezone": "America/Los_Angeles",
+    "status": "late",
+    "workHours": 8.2,
+    "exceptionNote": "12 mins after shift start"
+  }
+]

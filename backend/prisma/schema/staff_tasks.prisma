@@ -1,0 +1,129 @@
+// ===== Staff Tasks module =====
+
+model StaffTask {
+  id                String   @id @default(cuid())
+  organizationId    String
+  title             String
+  description       String   @default("")
+  assigneeName      String
+  assigneeId        String
+  createdById       String?
+  createdByName     String
+  department        String   @default("")
+  category          String   @default("Operations")
+  priority          String   @default("medium") // low | medium | high | urgent
+  status            String   @default("todo") // todo | in_progress | blocked | in_review | completed | cancelled
+  startAt           String
+  dueAt             String
+  progress          Int      @default(0)
+  requiresReview    Boolean  @default(false)
+  reviewNote        String?
+  projectId         String?
+  teamId            String?
+  relatedModule     String?
+  relatedLabel      String?
+  relatedHref       String?
+  sharedWithUserIds String[]
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  checklist  StaffTaskChecklistItem[]
+  comments   StaffTaskComment[]
+  activities StaffTaskActivity[]
+  project    StaffTaskProject?        @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  team       StaffTaskTeam?           @relation(fields: [teamId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, status])
+  @@index([organizationId, assigneeId])
+}
+
+model StaffTaskChecklistItem {
+  id        String  @id @default(cuid())
+  taskId    String
+  label     String
+  done      Boolean @default(false)
+  sortOrder Int     @default(0)
+
+  task StaffTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId])
+}
+
+model StaffTaskComment {
+  id         String   @id @default(cuid())
+  taskId     String
+  authorId   String?
+  authorName String
+  authorRole String
+  body       String
+  createdAt  DateTime @default(now())
+
+  task StaffTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId, createdAt])
+}
+
+model StaffTaskActivity {
+  id        String   @id @default(cuid())
+  taskId    String
+  actorName String
+  summary   String
+  timestamp DateTime @default(now())
+
+  task StaffTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId, timestamp])
+}
+
+model StaffTaskProject {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  description    String   @default("")
+  department     String   @default("")
+  status         String   @default("active") // active | archived | completed
+  ownerId        String?
+  ownerName      String   @default("")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  tasks StaffTask[]
+
+  @@index([organizationId])
+}
+
+model StaffTaskTeam {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  department     String   @default("")
+  leadUserId     String?
+  leadName       String   @default("")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  members StaffTaskTeamMember[]
+  tasks   StaffTask[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+}
+
+model StaffTaskTeamMember {
+  teamId String
+  userId String
+  role   String @default("member") // lead | member
+
+  team StaffTaskTeam @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@id([teamId, userId])
+}
+
+model StaffTaskSettings {
+  id                         String   @id @default(cuid())
+  organizationId             String   @unique
+  requireReviewForCompliance Boolean  @default(true)
+  allowSelfComplete          Boolean  @default(true)
+  categories                 String[]
+  updatedAt                  DateTime @updatedAt
+}

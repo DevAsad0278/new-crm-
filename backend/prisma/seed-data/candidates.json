@@ -1,0 +1,64 @@
+[
+  {
+    "id": "cand_001",
+    "organizationId": "org_meridian",
+    "jobId": "job_001",
+    "jobTitle": "Commercial Account Executive",
+    "name": "Arthur Pendelton",
+    "email": "arthur.pendelton@example.com",
+    "phone": "+44 7700 900112",
+    "stage": "offer",
+    "source": "Direct",
+    "appliedAt": "2026-11-26",
+    "resumeFileName": "arthur-pendelton-cv.pdf",
+    "interviewerFeedback": [
+      {
+        "interviewerName": "Noah Williams",
+        "score": 4.7,
+        "recommendation": "Strong Hire",
+        "notes": "Deep B2B enterprise cycle experience and strong negotiation metrics.",
+        "submittedAt": "2026-12-08"
+      }
+    ],
+    "offerSummary": {
+      "compensation": "£68,000 base + OTE",
+      "startDate": "2027-01-18",
+      "status": "pending"
+    }
+  },
+  {
+    "id": "cand_002",
+    "organizationId": "org_meridian",
+    "jobId": "job_001",
+    "jobTitle": "Commercial Account Executive",
+    "name": "Elena Rostova",
+    "email": "elena.rostova@example.com",
+    "phone": "+44 7700 900441",
+    "stage": "interview",
+    "source": "Referral",
+    "appliedAt": "2026-12-02",
+    "resumeFileName": "elena-rostova-resume.pdf",
+    "interviewerFeedback": [
+      {
+        "interviewerName": "Noah Williams",
+        "score": 4.2,
+        "recommendation": "Hire",
+        "notes": "Strong discovery framework; final panel scheduled.",
+        "submittedAt": "2026-12-10"
+      }
+    ]
+  },
+  {
+    "id": "cand_003",
+    "organizationId": "org_meridian",
+    "jobId": "job_002",
+    "jobTitle": "Operations Coordinator",
+    "name": "Liam Gallagher",
+    "email": "liam.g@example.com",
+    "phone": "+44 7700 900890",
+    "stage": "screening",
+    "source": "LinkedIn",
+    "appliedAt": "2026-12-09",
+    "resumeFileName": "liam-ops-cv.pdf"
+  }
+]

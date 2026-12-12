@@ -1,0 +1,194 @@
+model LmsCourse {
+  id               String   @id @default(cuid())
+  organizationId   String
+  title            String
+  category         String
+  trainerId        String
+  trainerName      String
+  status           String   @default("draft")
+  enrolledStudents Int      @default(0)
+  completionRate   Int      @default(0)
+  durationHours    Float    @default(6)
+  description      String   @default("")
+  learningOutcomes String[] @default([])
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  lessons       LmsLesson[]
+  batches       LmsBatch[]
+  enrollments   LmsEnrollment[]
+  assessments   LmsAssessment[]
+  certificates  LmsCertificate[]
+  announcements LmsAnnouncement[]
+
+  @@index([organizationId])
+  @@index([organizationId, trainerId])
+}
+
+model LmsLesson {
+  id                String   @id @default(cuid())
+  organizationId    String
+  courseId          String
+  course            LmsCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  moduleTitle       String
+  title             String
+  type              String   @default("recorded_video")
+  durationMinutes   Int      @default(15)
+  orderIndex        Int      @default(0)
+  transcriptSnippet String?
+  resources         Json     @default("[]")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  progress LmsLessonProgress[]
+
+  @@index([organizationId])
+  @@index([courseId])
+}
+
+model LmsLessonProgress {
+  id              String    @id @default(cuid())
+  organizationId  String
+  lessonId        String
+  lesson          LmsLesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  userId          String
+  completed       Boolean   @default(false)
+  progressPercent Int       @default(0)
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([lessonId, userId])
+  @@index([organizationId, userId])
+}
+
+model LmsBatch {
+  id             String     @id @default(cuid())
+  organizationId String
+  courseId       String?
+  course         LmsCourse? @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  name           String
+  courseTitle    String
+  trainerId      String?
+  trainerName    String
+  startDate      DateTime
+  endDate        DateTime
+  capacity       Int        @default(50)
+  studentCount   Int        @default(0)
+  status         String     @default("upcoming")
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  enrollments   LmsEnrollment[]
+  announcements LmsAnnouncement[]
+
+  @@index([organizationId])
+  @@index([courseId])
+}
+
+model LmsEnrollment {
+  id             String    @id @default(cuid())
+  organizationId String
+  courseId       String
+  course         LmsCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  batchId        String?
+  batch          LmsBatch? @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  userId         String
+  studentName    String
+  studentEmail   String
+  status         String    @default("active")
+  enrolledAt     DateTime  @default(now())
+  completedAt    DateTime?
+
+  @@unique([courseId, userId])
+  @@index([organizationId])
+  @@index([organizationId, userId])
+}
+
+model LmsAssessment {
+  id              String    @id @default(cuid())
+  organizationId  String
+  courseId        String
+  course          LmsCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  courseTitle     String
+  title           String
+  kind            String
+  dueAt           DateTime
+  durationMinutes Int?
+  questions       Json?
+  rubric          Json?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  submissions LmsAssessmentSubmission[]
+
+  @@index([organizationId])
+  @@index([courseId])
+}
+
+model LmsAssessmentSubmission {
+  id             String        @id @default(cuid())
+  organizationId String
+  assessmentId   String
+  assessment     LmsAssessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  userId         String
+  studentName    String
+  status         String        @default("available")
+  answers        Json?
+  submissionFile Json?
+  scorePercent   Int?
+  feedback       String?
+  submittedAt    DateTime?
+  gradedAt       DateTime?
+  gradedById     String?
+  updatedAt      DateTime      @updatedAt
+
+  @@unique([assessmentId, userId])
+  @@index([organizationId])
+  @@index([organizationId, userId])
+}
+
+model LmsCertificate {
+  id             String     @id @default(cuid())
+  organizationId String
+  courseId       String?
+  course         LmsCourse? @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  userId         String
+  studentName    String
+  courseTitle    String
+  issuedAt       DateTime?
+  credentialCode String
+  status         String     @default("pending_eligibility")
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  @@index([organizationId])
+  @@index([organizationId, userId])
+  @@index([credentialCode])
+}
+
+model LmsAnnouncement {
+  id             String     @id @default(cuid())
+  organizationId String
+  courseId       String?
+  course         LmsCourse? @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  batchId        String?
+  batch          LmsBatch?  @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  title          String
+  courseTitle    String
+  authorId       String?
+  authorName     String
+  publishedAt    DateTime   @default(now())
+  body           String
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  @@index([organizationId])
+}
+
+model LmsSettings {
+  id                       String   @id @default(cuid())
+  organizationId           String   @unique
+  allowSelfEnrollment      Boolean  @default(false)
+  requireApprovalToPublish Boolean  @default(true)
+  certificatePassPercent   Int      @default(70)
+  updatedAt                DateTime @updatedAt
+}

@@ -3,10 +3,11 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, Building2, CheckCircle2, Sparkles } from "lucide-react";
-import { apiClient } from "@/lib/api/client";
+import { apiClient, ApiClientError } from "@/lib/api/client";
 import { MODULE_CATALOG } from "@/lib/entitlements";
+import { queryKeys } from "@/lib/query/keys";
 import { tenantPath } from "@/lib/utils";
 import { useUiStore } from "@/lib/store/ui-store";
 import { Badge, Card, CardContent } from "@/components/ui/card";
@@ -17,6 +18,7 @@ import type { ModuleKey, OrganizationSummary } from "@/types/core";
 
 export default function OnboardingPage() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { addToast } = useUiStore();
   const [step, setStep] = React.useState(1);
 
@@ -53,12 +55,20 @@ export default function OnboardingPage() {
           .filter(Boolean),
       }),
     onSuccess: (res) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.me });
       addToast({
         title: `Workspace "${res.organization.name}" created`,
         description: "14-day trial activated with your selected modules.",
         variant: "success",
       });
       router.push(tenantPath(res.organization.slug, "/workspace"));
+    },
+    onError: (err) => {
+      addToast({
+        title: "Failed to create workspace",
+        description: err instanceof ApiClientError ? err.message : "Please check your inputs or sign in first.",
+        variant: "danger",
+      });
     },
   });
 

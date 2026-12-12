@@ -1,0 +1,38 @@
+[
+  {
+    "id": "trx_001",
+    "organizationId": "org_meridian",
+    "reference": "JRN-2026-991",
+    "date": "2026-12-10",
+    "description": "Receipt INV-2026-0412 — Cambridge BioLabs",
+    "accountName": "Barclays Operating GBP",
+    "type": "credit",
+    "amount": 42000,
+    "currency": "GBP",
+    "status": "posted"
+  },
+  {
+    "id": "trx_002",
+    "organizationId": "org_meridian",
+    "reference": "JRN-2026-988",
+    "date": "2026-12-08",
+    "description": "Thames Workspace Facilities Monthly Rent",
+    "accountName": "Barclays Operating GBP",
+    "type": "debit",
+    "amount": 7850,
+    "currency": "GBP",
+    "status": "posted"
+  },
+  {
+    "id": "trx_003",
+    "organizationId": "org_meridian",
+    "reference": "JRN-2026-984",
+    "date": "2026-12-04",
+    "description": "Expense Claim — Noah Williams Travel",
+    "accountName": "Accounts Payable",
+    "type": "debit",
+    "amount": 318,
+    "currency": "GBP",
+    "status": "pending"
+  }
+]

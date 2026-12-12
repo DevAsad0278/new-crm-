@@ -1,0 +1,117 @@
+[
+  {
+    "id": "role_ns_owner",
+    "organizationId": "org_northstar",
+    "name": "Organization Owner",
+    "description": "Full administrative, billing, and module access across the organization.",
+    "isSystem": true,
+    "permissions": [
+      "*"
+    ],
+    "memberCount": 1
+  },
+  {
+    "id": "role_ns_lms_admin",
+    "organizationId": "org_northstar",
+    "name": "LMS Admin",
+    "description": "Manages courses, trainers, batches, certificates, and LMS analytics.",
+    "isSystem": false,
+    "permissions": [
+      "lms.course.read",
+      "lms.course.manage",
+      "lms.course.publish",
+      "lms.assessment.grade",
+      "lms.reports.read",
+      "workspace.people.read"
+    ],
+    "inheritedPermissions": [
+      "workspace.people.read"
+    ],
+    "memberCount": 1
+  },
+  {
+    "id": "role_ns_trainer",
+    "organizationId": "org_northstar",
+    "name": "Trainer",
+    "description": "Delivers assigned courses, uploads lesson media, and evaluates submissions.",
+    "isSystem": false,
+    "permissions": [
+      "lms.course.read",
+      "lms.assessment.grade",
+      "lms.reports.read"
+    ],
+    "memberCount": 1
+  },
+  {
+    "id": "role_ns_student",
+    "organizationId": "org_northstar",
+    "name": "Student",
+    "description": "Learns enrolled courses, completes quizzes and assignments, and downloads earned certificates.",
+    "isSystem": false,
+    "permissions": [
+      "lms.course.read"
+    ],
+    "memberCount": 1
+  },
+  {
+    "id": "role_md_crm",
+    "organizationId": "org_meridian",
+    "name": "CRM Manager",
+    "description": "Manages commercial leads, pipeline stages, sales tasks, and automation.",
+    "isSystem": false,
+    "permissions": [
+      "crm.lead.read",
+      "crm.lead.create",
+      "crm.lead.assign",
+      "crm.contact.pii",
+      "crm.automation.manage",
+      "workspace.people.read"
+    ],
+    "memberCount": 1
+  },
+  {
+    "id": "role_md_fin",
+    "organizationId": "org_meridian",
+    "name": "Accountant",
+    "description": "Manages invoices, expense approvals, vendors, budgets, and ledger exports.",
+    "isSystem": false,
+    "permissions": [
+      "finance.read",
+      "finance.invoice.manage",
+      "finance.invoice.export",
+      "finance.expense.submit",
+      "finance.expense.approve"
+    ],
+    "memberCount": 1
+  },
+  {
+    "id": "role_md_tasks_mgr",
+    "organizationId": "org_meridian",
+    "name": "Team Manager",
+    "description": "Assigns staff tasks, monitors workload, and approves deliverables.",
+    "isSystem": false,
+    "permissions": [
+      "staff_tasks.task.read",
+      "staff_tasks.task.create",
+      "staff_tasks.task.update",
+      "staff_tasks.task.assign",
+      "staff_tasks.task.approve",
+      "staff_tasks.task.export"
+    ],
+    "memberCount": 1
+  },
+  {
+    "id": "role_md_staff",
+    "organizationId": "org_meridian",
+    "name": "Staff Member",
+    "description": "Executes assigned tasks and submits completed items for review.",
+    "isSystem": false,
+    "permissions": [
+      "staff_tasks.task.read",
+      "staff_tasks.task.update",
+      "staff_tasks.task.submit_for_review",
+      "reception.visitor.read"
+    ],
+    "memberCount": 1
+  }
+]

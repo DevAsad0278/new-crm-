@@ -165,9 +165,11 @@ export function StaffTaskBoardView() {
   const canUpdate = hasPermission(membership, "staff_tasks.task.update");
   const [open, setOpen] = React.useState(false);
   const [title, setTitle] = React.useState("");
+  const [description, setDescription] = React.useState("");
   const [assignee, setAssignee] = React.useState("Riley Chen");
   const [priority, setPriority] = React.useState<TaskPriority>("medium");
   const [dueAt, setDueAt] = React.useState("2026-12-20");
+  const [requiresReview, setRequiresReview] = React.useState(true);
 
   const canAccess = useCanAccessModule("staff_tasks");
   const queryKey = queryKeys.org.moduleData(organization.id, "staff_tasks", "tasks");
@@ -193,16 +195,21 @@ export function StaffTaskBoardView() {
     mutationFn: () =>
       apiClient.post(`/api/v1/organizations/${organization.id}/staff-tasks/tasks`, {
         title,
+        description,
         assigneeName: assignee,
         priority,
         dueAt,
-        requiresReview: true,
+        requiresReview,
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey });
       setOpen(false);
       setTitle("");
+      setDescription("");
       addToast({ title: "Task created and assigned", variant: "success" });
+    },
+    onError: (err) => {
+      addToast({ title: "Failed to create task", description: err.message, variant: "danger" });
     },
   });
 
@@ -299,12 +306,14 @@ export function StaffTaskBoardView() {
       >
         <div className="space-y-4">
           <div className="space-y-1.5"><Label>Task Title *</Label><Input value={title} onChange={(e) => setTitle(e.target.value)} /></div>
+          <div className="space-y-1.5"><Label>Description</Label><Textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Instructions or deliverables..." /></div>
           <div className="space-y-1.5">
             <Label>Assignee</Label>
             <SelectNative value={assignee} onChange={(e) => setAssignee(e.target.value)}>
               <option value="Riley Chen">Riley Chen</option>
               <option value="Morgan Ellis">Morgan Ellis</option>
-              <option value="Sam Taylor">Sam Taylor</option>
+              <option value="Eva Chen">Eva Chen</option>
+              <option value="Noah Williams">Noah Williams</option>
             </SelectNative>
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -319,6 +328,10 @@ export function StaffTaskBoardView() {
             </div>
             <div className="space-y-1.5"><Label>Due Date</Label><Input type="date" value={dueAt} onChange={(e) => setDueAt(e.target.value)} /></div>
           </div>
+          <label className="flex items-center gap-2 text-xs cursor-pointer">
+            <Checkbox checked={requiresReview} onCheckedChange={(v) => setRequiresReview(Boolean(v))} />
+            <span>Require manager review before completion</span>
+          </label>
         </div>
       </DrawerForm>
     </ModuleAccessGuard>
@@ -407,7 +420,9 @@ export function StaffTaskDetailView() {
   const queryClient = useQueryClient();
   const { addToast } = useUiStore();
   const [comment, setComment] = React.useState("");
+  const [newChecklistItem, setNewChecklistItem] = React.useState("");
   const [approveOpen, setApproveOpen] = React.useState(false);
+  const [returnOpen, setReturnOpen] = React.useState(false);
 
   const canApprove = hasPermission(membership, "staff_tasks.task.approve");
   const canAccess = useCanAccessModule("staff_tasks");
@@ -427,6 +442,29 @@ export function StaffTaskDetailView() {
       queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "staff_tasks", "tasks") });
       setComment("");
       setApproveOpen(false);
+    },
+    onError: (err) => {
+      addToast({ title: "Action failed", description: err.message, variant: "danger" });
+    },
+  });
+
+  const addChecklistMutation = useMutation({
+    mutationFn: (label: string) =>
+      apiClient.post(`/api/v1/organizations/${organization.id}/staff-tasks/tasks/${params.taskId}/checklist`, { label }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey });
+      setNewChecklistItem("");
+    },
+  });
+
+  const returnMutation = useMutation({
+    mutationFn: (reviewNote: string) =>
+      apiClient.post(`/api/v1/organizations/${organization.id}/staff-tasks/tasks/${params.taskId}/return`, { reviewNote }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey });
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "staff_tasks", "tasks") });
+      setReturnOpen(false);
+      addToast({ title: "Task returned for revision", variant: "success" });
     },
   });
 
@@ -456,10 +494,15 @@ export function StaffTaskDetailView() {
               </Button>
             )}
             {canApprove && t.status === "in_review" && (
-              <Button size="sm" onClick={() => setApproveOpen(true)}>
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                Approve Completion
-              </Button>
+              <>
+                <Button size="sm" onClick={() => setApproveOpen(true)}>
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  Approve Completion
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => setReturnOpen(true)}>
+                  Return for Revision
+                </Button>
+              </>
             )}
           </div>
         }
@@ -493,6 +536,23 @@ export function StaffTaskDetailView() {
                   ))}
                 </div>
               )}
+              <div className="flex gap-2 pt-2">
+                <Input
+                  value={newChecklistItem}
+                  onChange={(e) => setNewChecklistItem(e.target.value)}
+                  placeholder="Add checklist item..."
+                  className="h-8 text-xs"
+                />
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={!newChecklistItem.trim()}
+                  loading={addChecklistMutation.isPending}
+                  onClick={() => addChecklistMutation.mutate(newChecklistItem)}
+                >
+                  Add
+                </Button>
+              </div>
             </CardContent>
           </Card>
 
@@ -549,9 +609,21 @@ export function StaffTaskDetailView() {
         requireReason
         reasonLabel="Approval note"
         onConfirm={(note) => {
-          patchTask.mutate({ status: "completed", reviewNote: note });
-          addToast({ title: "Task approved and completed", variant: "success" });
+          patchTask.mutate(
+            { status: "completed", reviewNote: note },
+            { onSuccess: () => addToast({ title: "Task approved and completed", variant: "success" }) }
+          );
         }}
+      />
+      <ConfirmDialog
+        open={returnOpen}
+        onOpenChange={setReturnOpen}
+        title="Return task for revision?"
+        description="Moves this task back to In Progress with your feedback."
+        confirmLabel="Return Task"
+        requireReason
+        reasonLabel="Feedback note"
+        onConfirm={(note) => returnMutation.mutate(note ?? "")}
       />
     </ModuleAccessGuard>
   );
@@ -559,12 +631,32 @@ export function StaffTaskDetailView() {
 
 export function StaffTasksSecondaryView({ kind }: { kind: "calendar" | "projects" | "teams" | "reports" | "settings" }) {
   const { organization } = useWorkspace();
+  const queryClient = useQueryClient();
   const { addToast } = useUiStore();
   const canAccess = useCanAccessModule("staff_tasks");
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: queryKeys.org.moduleData(organization.id, "staff_tasks", "tasks"),
     queryFn: () => apiClient.get<{ items: StaffTaskRecord[] }>(`/api/v1/organizations/${organization.id}/staff-tasks/tasks`),
     enabled: canAccess && kind !== "settings",
+  });
+
+  const settingsQueryKey = queryKeys.org.moduleData(organization.id, "staff_tasks", "settings");
+  const settingsQuery = useQuery({
+    queryKey: settingsQueryKey,
+    queryFn: () =>
+      apiClient.get<{ settings: { requireReviewForCompliance: boolean; allowSelfComplete: boolean } }>(
+        `/api/v1/organizations/${organization.id}/staff-tasks/settings`
+      ),
+    enabled: canAccess && kind === "settings",
+  });
+
+  const updateSettingsMutation = useMutation({
+    mutationFn: (payload: { requireReviewForCompliance?: boolean; allowSelfComplete?: boolean }) =>
+      apiClient.patch(`/api/v1/organizations/${organization.id}/staff-tasks/settings`, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: settingsQueryKey });
+      addToast({ title: "Workflow setting updated", variant: "success" });
+    },
   });
 
   if (kind === "settings") {
@@ -579,7 +671,20 @@ export function StaffTasksSecondaryView({ kind }: { kind: "calendar" | "projects
                 <p className="font-semibold">Require manager approval for Compliance & Reporting tasks</p>
                 <p className="text-muted-foreground">Routes completed deliverables to In Review before closing.</p>
               </div>
-              <Switch defaultChecked onCheckedChange={() => addToast({ title: "Workflow setting updated", variant: "success" })} />
+              <Switch
+                checked={settingsQuery.data?.settings?.requireReviewForCompliance ?? true}
+                onCheckedChange={(checked) => updateSettingsMutation.mutate({ requireReviewForCompliance: checked })}
+              />
+            </div>
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="font-semibold">Allow staff to self-complete non-review tasks</p>
+                <p className="text-muted-foreground">Permits direct completion when review is not required.</p>
+              </div>
+              <Switch
+                checked={settingsQuery.data?.settings?.allowSelfComplete ?? true}
+                onCheckedChange={(checked) => updateSettingsMutation.mutate({ allowSelfComplete: checked })}
+              />
             </div>
           </CardContent>
         </Card>

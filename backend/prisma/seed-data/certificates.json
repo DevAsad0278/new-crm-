@@ -1,0 +1,20 @@
+[
+  {
+    "id": "cert_001",
+    "organizationId": "org_northstar",
+    "studentName": "Maya Patel",
+    "courseTitle": "Foundations of Team Collaboration",
+    "issuedAt": "2026-10-18",
+    "credentialCode": "NS-CERT-2026-8841",
+    "status": "issued"
+  },
+  {
+    "id": "cert_002",
+    "organizationId": "org_northstar",
+    "studentName": "Maya Patel",
+    "courseTitle": "Workplace Communication",
+    "issuedAt": "",
+    "credentialCode": "Pending 100% completion",
+    "status": "pending_eligibility"
+  }
+]

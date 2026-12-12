@@ -1,0 +1,91 @@
+model JobOpening {
+  id             String      @id @default(cuid())
+  organizationId String
+  title          String
+  department     String
+  location       String
+  employmentType String      @default("Full-time")
+  hiringManager  String
+  status         String      @default("draft")
+  applicantCount Int         @default(0)
+  openings       Int         @default(1)
+  publishedAt    DateTime?
+  candidates     Candidate[]
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  @@index([organizationId])
+  @@index([organizationId, status])
+}
+
+model Candidate {
+  id             String              @id @default(cuid())
+  organizationId String
+  jobId          String
+  job            JobOpening          @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  jobTitle       String
+  name           String
+  email          String
+  phone          String              @default("")
+  stage          String              @default("applied")
+  source         String              @default("Direct")
+  appliedAt      DateTime            @default(now())
+  resumeFileName String              @default("")
+  feedback       CandidateFeedback[]
+  offer          CandidateOffer?
+  interviews     Interview[]
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@index([organizationId])
+  @@index([jobId])
+  @@index([organizationId, stage])
+}
+
+model CandidateFeedback {
+  id              String    @id @default(cuid())
+  organizationId  String
+  candidateId     String
+  candidate       Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  interviewerName String
+  score           Float
+  recommendation  String
+  notes           String
+  submittedAt     DateTime  @default(now())
+
+  @@index([organizationId])
+  @@index([candidateId])
+}
+
+model CandidateOffer {
+  id             String    @id @default(cuid())
+  organizationId String
+  candidateId    String    @unique
+  candidate      Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  compensation   String
+  startDate      DateTime
+  status         String    @default("pending")
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([organizationId])
+}
+
+model Interview {
+  id             String    @id @default(cuid())
+  organizationId String
+  candidateId    String
+  candidate      Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  candidateName  String
+  jobTitle       String
+  panel          String[]
+  scheduledAt    DateTime
+  timezone       String    @default("UTC")
+  format         String    @default("Video")
+  status         String    @default("scheduled")
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([organizationId])
+  @@index([candidateId])
+}

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
-import { AlertTriangle, CheckCircle2, DollarSign, FileSpreadsheet, ShieldCheck, Wallet } from "lucide-react";
+import { AlertTriangle, CheckCircle2, DollarSign, FileSpreadsheet, Plus, ShieldCheck, Wallet } from "lucide-react";
 import { apiClient } from "@/lib/api/client";
 import { queryKeys } from "@/lib/query/keys";
 import { hasPermission } from "@/lib/permissions";
@@ -17,9 +17,10 @@ import { ModuleAccessGuard, useCanAccessModule } from "@/components/access";
 import { ModuleNavigation } from "@/components/shell";
 import { DataTable, DetailPanel, PageHeader, StatCard, StatusBadge } from "@/components/data-display";
 import { ConfirmDialog, ErrorState, LoadingSkeleton } from "@/components/feedback";
-import { PrivacyNoticeBanner } from "@/components/forms";
+import { DrawerForm, PrivacyNoticeBanner } from "@/components/forms";
 import { Badge, Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input, Label } from "@/components/ui/input";
 import type { DeductionRuleRecord, PayrollRunRecord, PayslipRecord, SalaryStructureRecord } from "@/types/hr-payroll";
 
 export function PayrollDashboardView() {
@@ -113,13 +114,37 @@ export function PayrollDashboardView() {
 }
 
 export function PayrollRunsListView() {
-  const { organization } = useWorkspace();
+  const { organization, membership } = useWorkspace();
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const { addToast } = useUiStore();
+  const [drawerOpen, setDrawerOpen] = React.useState(false);
+  const [periodLabel, setPeriodLabel] = React.useState("January 2027");
+  const [payDate, setPayDate] = React.useState("2027-01-31");
+
+  const canCreate = hasPermission(membership, "payroll.run.create");
   const canAccess = useCanAccessModule("payroll", ["payroll.read"]);
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: queryKeys.org.moduleData(organization.id, "payroll", "runs"),
     queryFn: () => apiClient.get<{ items: PayrollRunRecord[] }>(`/api/v1/organizations/${organization.id}/payroll/runs`),
     enabled: canAccess,
+  });
+
+  const createRunMutation = useMutation({
+    mutationFn: () =>
+      apiClient.post<{ run: PayrollRunRecord }>(`/api/v1/organizations/${organization.id}/payroll/runs`, {
+        periodLabel,
+        payDate,
+      }),
+    onSuccess: (res) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "payroll", "runs") });
+      setDrawerOpen(false);
+      addToast({ title: "Draft payroll run created", variant: "success" });
+      router.push(tenantPath(organization.slug, `/payroll/runs/${res.run.id}`));
+    },
+    onError: (err: Error) => {
+      addToast({ title: "Could not create payroll run", description: err.message, variant: "danger" });
+    },
   });
 
   if (!canAccess) return <ModuleAccessGuard moduleKey="payroll" requiredPermissions={["payroll.read"]}>{null}</ModuleAccessGuard>;
@@ -138,13 +163,49 @@ export function PayrollRunsListView() {
   return (
     <ModuleAccessGuard moduleKey="payroll" requiredPermissions={["payroll.read"]}>
       <ModuleNavigation moduleKey="payroll" />
-      <PageHeader title="Payroll Runs" description="Select a payroll period to review exceptions and approve disbursement." />
+      <PageHeader
+        title="Payroll Runs"
+        description="Select a payroll period to review exceptions and approve disbursement."
+        actions={
+          canCreate ? (
+            <Button size="sm" onClick={() => setDrawerOpen(true)}>
+              <Plus className="h-3.5 w-3.5" />
+              New Payroll Run
+            </Button>
+          ) : null
+        }
+      />
       <DataTable
         data={data.items}
         columns={columns}
         searchPlaceholder="Search payroll period..."
         onRowClick={(r) => router.push(tenantPath(organization.slug, `/payroll/runs/${r.id}`))}
       />
+      <DrawerForm
+        open={drawerOpen}
+        onOpenChange={setDrawerOpen}
+        title="Prepare payroll run"
+        description="Creates a draft payroll run with server-computed totals for active employees."
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setDrawerOpen(false)}>Cancel</Button>
+            <Button disabled={!periodLabel.trim() || !payDate} loading={createRunMutation.isPending} onClick={() => createRunMutation.mutate()}>
+              Create Draft Run
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="prPeriod">Period label</Label>
+            <Input id="prPeriod" value={periodLabel} onChange={(e) => setPeriodLabel(e.target.value)} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="prPayDate">Pay date</Label>
+            <Input id="prPayDate" type="date" value={payDate} onChange={(e) => setPayDate(e.target.value)} />
+          </div>
+        </div>
+      </DrawerForm>
     </ModuleAccessGuard>
   );
 }
@@ -156,6 +217,7 @@ export function PayrollRunDetailView() {
   const { addToast } = useUiStore();
   const [confirmApprove, setConfirmApprove] = React.useState(false);
 
+  const canCreate = hasPermission(membership, "payroll.run.create");
   const canApprove = hasPermission(membership, "payroll.run.approve");
   const canAccess = useCanAccessModule("payroll", ["payroll.read"]);
 
@@ -171,8 +233,14 @@ export function PayrollRunDetailView() {
     onSuccess: (_, status) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "payroll", `run-${params.runId}`) });
       queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "payroll", "runs") });
+      if (status === "paid") {
+        queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "payroll", "payslips") });
+      }
       setConfirmApprove(false);
       addToast({ title: `Payroll run marked ${status}`, variant: "success" });
+    },
+    onError: (err: Error) => {
+      addToast({ title: "Could not update payroll run", description: err.message, variant: "danger" });
     },
   });
 
@@ -198,7 +266,11 @@ export function PayrollRunDetailView() {
         ]}
         badge={<StatusBadge status={run.status} />}
         actions={
-          canApprove && run.status === "review" ? (
+          (canCreate || canApprove) && run.status === "draft" ? (
+            <Button size="sm" loading={updateRunMutation.isPending} onClick={() => updateRunMutation.mutate("review")}>
+              Submit for Review
+            </Button>
+          ) : canApprove && run.status === "review" ? (
             <Button size="sm" onClick={() => setConfirmApprove(true)}>
               <ShieldCheck className="h-3.5 w-3.5" />
               Approve Payroll Run

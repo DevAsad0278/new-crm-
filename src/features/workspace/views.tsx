@@ -48,6 +48,8 @@ import type {
   OrgMemberRecord,
   RoleDefinition,
   SubscriptionChangePreview,
+  SubscriptionChangeRequest,
+  SubscriptionDetail,
 } from "@/types/core";
 
 export function WorkspaceOverviewView() {
@@ -369,7 +371,7 @@ export function SubscribedModulesView() {
 }
 
 export function PeopleDirectoryView() {
-  const { organization, membership } = useWorkspace();
+  const { organization, membership, refetchContext } = useWorkspace();
   const queryClient = useQueryClient();
   const { addToast } = useUiStore();
   const canManage = hasPermission(membership, "workspace.people.manage");
@@ -392,9 +394,18 @@ export function PeopleDirectoryView() {
       apiClient.patch(`/api/v1/organizations/${organization.id}/people/${payload.memberId}`, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.org.people(organization.id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.roles(organization.id) });
+      refetchContext();
       addToast({ title: "Member membership updated", variant: "success" });
       setEditingMember(null);
       setConfirmDeactivate(null);
+    },
+    onError: (err) => {
+      addToast({
+        title: "Unable to update member",
+        description: err instanceof ApiClientError ? err.message : "Error updating membership.",
+        variant: "danger",
+      });
     },
   });
 
@@ -511,11 +522,9 @@ export function PeopleDirectoryView() {
           <div className="space-y-3">
             <Label htmlFor="roleSelect">Organization Role</Label>
             <SelectNative id="roleSelect" value={selectedRole} onChange={(e) => setSelectedRole(e.target.value)}>
-              {(rolesQuery.data?.items ?? []).map((r) => (
+              {(rolesQuery.data?.items?.length ? rolesQuery.data.items : [{ id: "emp", name: "Employee" }, { id: "mgr", name: "Department Manager" }]).map((r) => (
                 <option key={r.id} value={r.name}>{r.name}</option>
               ))}
-              <option value="Employee">Employee</option>
-              <option value="Department Manager">Department Manager</option>
             </SelectNative>
           </div>
         </DrawerForm>
@@ -562,6 +571,13 @@ export function RolesAndPermissionsView() {
       queryClient.invalidateQueries({ queryKey: queryKeys.org.roles(organization.id) });
       addToast({ title: "Role permissions saved", variant: "success" });
     },
+    onError: (err) => {
+      addToast({
+        title: "Failed to save role permissions",
+        description: err instanceof ApiClientError ? err.message : "Error updating role.",
+        variant: "danger",
+      });
+    },
   });
 
   const createRoleMutation = useMutation({
@@ -578,6 +594,13 @@ export function RolesAndPermissionsView() {
       setNewRoleDesc("");
       setSelectedRoleId(res.role.id);
       addToast({ title: `Role "${res.role.name}" created`, variant: "success" });
+    },
+    onError: (err) => {
+      addToast({
+        title: "Failed to create role",
+        description: err instanceof ApiClientError ? err.message : "Error creating role.",
+        variant: "danger",
+      });
     },
   });
 
@@ -762,6 +785,11 @@ export function InvitationsView() {
     queryFn: () => apiClient.get<{ items: InvitationRecord[] }>(`/api/v1/organizations/${organization.id}/invitations`),
   });
 
+  const rolesQuery = useQuery({
+    queryKey: queryKeys.org.roles(organization.id),
+    queryFn: () => apiClient.get<{ items: RoleDefinition[] }>(`/api/v1/organizations/${organization.id}/roles`),
+  });
+
   const inviteMutation = useMutation({
     mutationFn: () =>
       apiClient.post(`/api/v1/organizations/${organization.id}/invitations`, {
@@ -775,6 +803,13 @@ export function InvitationsView() {
       setEmail("");
       addToast({ title: "Invitation sent", description: `Invite dispatched to ${email}.`, variant: "success" });
     },
+    onError: (err) => {
+      addToast({
+        title: "Failed to send invitation",
+        description: err instanceof ApiClientError ? err.message : "Error sending invitation.",
+        variant: "danger",
+      });
+    },
   });
 
   const revokeMutation = useMutation({
@@ -783,6 +818,29 @@ export function InvitationsView() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.org.invitations(organization.id) });
       addToast({ title: "Invitation revoked", variant: "warning" });
+    },
+    onError: (err) => {
+      addToast({
+        title: "Failed to revoke invitation",
+        description: err instanceof ApiClientError ? err.message : "Error revoking invitation.",
+        variant: "danger",
+      });
+    },
+  });
+
+  const resendMutation = useMutation({
+    mutationFn: (id: string) =>
+      apiClient.patch(`/api/v1/organizations/${organization.id}/invitations/${id}`, { status: "pending" }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.invitations(organization.id) });
+      addToast({ title: "Invitation resent", description: "New invite token and 7-day expiry generated.", variant: "success" });
+    },
+    onError: (err) => {
+      addToast({
+        title: "Failed to resend invitation",
+        description: err instanceof ApiClientError ? err.message : "Error resending invitation.",
+        variant: "danger",
+      });
     },
   });
 
@@ -816,10 +874,17 @@ export function InvitationsView() {
             <Button asChild variant="outline" size="sm">
               <Link href={`/auth/accept-invite/${row.original.token}`}>Preview Link</Link>
             </Button>
+            <Button variant="ghost" size="sm" onClick={() => resendMutation.mutate(row.original.id)}>
+              Resend
+            </Button>
             <Button variant="ghost" size="sm" onClick={() => revokeMutation.mutate(row.original.id)}>
               Revoke
             </Button>
           </div>
+        ) : row.original.status === "expired" || row.original.status === "revoked" ? (
+          <Button variant="outline" size="sm" onClick={() => resendMutation.mutate(row.original.id)}>
+            Resend
+          </Button>
         ) : null,
     },
   ];
@@ -862,11 +927,12 @@ export function InvitationsView() {
             <div className="space-y-1.5">
               <Label htmlFor="invRole">Assigned role</Label>
               <SelectNative id="invRole" value={role} onChange={(e) => setRole(e.target.value)}>
-                <option value="Employee">Employee</option>
-                <option value="Trainer">Trainer</option>
-                <option value="CRM Manager">CRM Manager</option>
-                <option value="Staff Member">Staff Member</option>
-                <option value="Organization Admin">Organization Admin</option>
+                {(rolesQuery.data?.items?.length
+                  ? rolesQuery.data.items.filter((r) => r.name !== "Organization Owner")
+                  : [{ id: "emp", name: "Employee" }]
+                ).map((r) => (
+                  <option key={r.id} value={r.name}>{r.name}</option>
+                ))}
               </SelectNative>
             </div>
             <div className="space-y-1.5">
@@ -893,6 +959,15 @@ export function SubscriptionManagementView() {
   const [preview, setPreview] = React.useState<SubscriptionChangePreview | null>(null);
   const [confirmOpen, setConfirmOpen] = React.useState(false);
 
+  const subQuery = useQuery({
+    queryKey: queryKeys.org.subscription(organization.id),
+    queryFn: () =>
+      apiClient.get<{ subscription: SubscriptionDetail; pendingRequest?: SubscriptionChangeRequest }>(
+        `/api/v1/organizations/${organization.id}/subscription`
+      ),
+  });
+  const pendingRequest = subQuery.data?.pendingRequest;
+
   const toggleModule = (key: ModuleKey) => {
     setPreview(null);
     setSelectedModules((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
@@ -911,20 +986,25 @@ export function SubscriptionManagementView() {
 
   const applyMutation = useMutation({
     mutationFn: () =>
-      apiClient.patch(`/api/v1/organizations/${organization.id}/subscription`, {
-        planId: selectedPlan,
-        modules: selectedModules,
-        billingInterval: interval,
-      }),
-    onSuccess: () => {
+      apiClient.patch<{ subscription: SubscriptionDetail; request?: SubscriptionChangeRequest; message?: string }>(
+        `/api/v1/organizations/${organization.id}/subscription`,
+        {
+          planId: selectedPlan,
+          modules: selectedModules,
+          billingInterval: interval,
+        }
+      ),
+    onSuccess: (res) => {
       setConfirmOpen(false);
       setPreview(null);
       queryClient.invalidateQueries({ queryKey: queryKeys.org.all(organization.id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.subscription(organization.id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.notifications(organization.id) });
       queryClient.invalidateQueries({ queryKey: queryKeys.org.context(organization.slug) });
       refetchContext();
       addToast({
-        title: "Subscription updated",
-        description: "Module entitlements refreshed from server response.",
+        title: "Change request submitted",
+        description: res.message ?? "A platform administrator will review and apply your subscription change.",
         variant: "success",
       });
     },
@@ -935,9 +1015,22 @@ export function SubscriptionManagementView() {
       <div className="space-y-6">
         <PageHeader
           title="Subscription & Module Entitlements"
-          description="Select modules or change your plan. Proration and next-invoice totals are calculated server-side before confirmation."
+          description="Select modules or change your plan. Requests are reviewed and applied manually by a platform administrator."
           badge={<StatusBadge status={subscription.status} label={`${subscription.planName} · ${subscription.billingInterval}`} />}
         />
+
+        {pendingRequest && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-accent-border bg-accent-soft px-4 py-3 text-xs text-accent-foreground">
+            <div>
+              <p className="font-semibold">Pending subscription change request</p>
+              <p className="text-muted-foreground">
+                Requested by {pendingRequest.requestedByName} on {formatDate(pendingRequest.createdAt)} ·{" "}
+                {pendingRequest.modules.length} module(s) ({pendingRequest.billingInterval}). A platform administrator will review and apply it.
+              </p>
+            </div>
+            <StatusBadge status={pendingRequest.status} />
+          </div>
+        )}
 
         <div className="grid gap-6 lg:grid-cols-12">
           <div className="lg:col-span-8 space-y-5">
@@ -1050,7 +1143,7 @@ export function SubscriptionManagementView() {
                       ))}
                     </ul>
                     <Button className="w-full" onClick={() => setConfirmOpen(true)}>
-                      Review & Confirm Change
+                      Review & Submit Request
                     </Button>
                   </div>
                 ) : (
@@ -1066,9 +1159,9 @@ export function SubscriptionManagementView() {
         <ConfirmDialog
           open={confirmOpen}
           onOpenChange={setConfirmOpen}
-          title="Confirm subscription modification"
-          description={`Apply ${preview?.proposedPlanName ?? ""} with ${selectedModules.length} modules effective ${preview?.effectiveDate ?? "today"}? Next invoice rate: ${formatCurrency(preview?.nextInvoiceTotal ?? 0, organization.currency)}/mo.`}
-          confirmLabel="Confirm & Update Entitlements"
+          title="Submit subscription change request"
+          description={`Submit request for ${preview?.proposedPlanName ?? ""} with ${selectedModules.length} modules? Estimated rate: ${formatCurrency(preview?.nextInvoiceTotal ?? 0, organization.currency)}/mo. Changes are applied manually by a platform administrator.`}
+          confirmLabel="Submit Change Request"
           loading={applyMutation.isPending}
           onConfirm={() => applyMutation.mutate()}
         />
@@ -1078,12 +1171,21 @@ export function SubscriptionManagementView() {
 }
 
 export function BillingHistoryView() {
-  const { organization } = useWorkspace();
+  const { organization, subscription } = useWorkspace();
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: queryKeys.org.billing(organization.id),
     queryFn: () => apiClient.get<{ items: BillingInvoice[] }>(`/api/v1/organizations/${organization.id}/billing`),
   });
+
+  const subQuery = useQuery({
+    queryKey: queryKeys.org.subscription(organization.id),
+    queryFn: () =>
+      apiClient.get<{ subscription: SubscriptionDetail; pendingRequest?: SubscriptionChangeRequest }>(
+        `/api/v1/organizations/${organization.id}/subscription`
+      ),
+  });
+  const pendingRequest = subQuery.data?.pendingRequest;
 
   if (isLoading) return <LoadingSkeleton variant="table" />;
   if (error || !data) return <ErrorState error={error} onRetry={() => refetch()} />;
@@ -1117,16 +1219,40 @@ export function BillingHistoryView() {
       <div className="space-y-6">
         <PageHeader
           title="Billing & Invoices"
-          description="Subscription invoice ledger and payment verification history."
+          description="Subscription invoice ledger managed by platform administrators (no automatic card billing)."
           actions={
             <Button asChild variant="outline" size="sm">
               <Link href={tenantPath(organization.slug, "/subscription")}>
                 <CreditCard className="h-3.5 w-3.5" />
-                Manage Subscription
+                Request Plan Change
               </Link>
             </Button>
           }
         />
+        <Card>
+          <CardContent className="flex flex-wrap items-center justify-between gap-4 p-4 text-xs">
+            <div className="space-y-1">
+              <p className="font-semibold text-foreground">
+                {subscription.planName} Plan · {formatCurrency(subscription.monthlyTotal, subscription.currency)}/mo ({subscription.billingInterval})
+              </p>
+              <p className="text-muted-foreground">
+                Current period ends {formatDate(subscription.currentPeriodEnd)} · Invoices and plan changes are processed manually by platform support.
+              </p>
+            </div>
+            <StatusBadge status={subscription.status} />
+          </CardContent>
+        </Card>
+        {pendingRequest && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-accent-border bg-accent-soft px-4 py-3 text-xs text-accent-foreground">
+            <div>
+              <p className="font-semibold">Pending subscription change request</p>
+              <p className="text-muted-foreground">
+                Submitted {formatDate(pendingRequest.createdAt)} by {pendingRequest.requestedByName} ({pendingRequest.modules.length} modules, {pendingRequest.billingInterval}). Awaiting platform administrator review.
+              </p>
+            </div>
+            <StatusBadge status={pendingRequest.status} />
+          </div>
+        )}
         <DataTable data={data.items} columns={columns} searchPlaceholder="Search invoices..." />
       </div>
     </PermissionGuard>
@@ -1381,6 +1507,7 @@ export function NotificationsCenterView() {
 
 export function ProfileSettingsView() {
   const { user, organization, membership } = useWorkspace();
+  const queryClient = useQueryClient();
   const { addToast } = useUiStore();
   const [name, setName] = React.useState(user.name);
   const [title, setTitle] = React.useState(user.title);
@@ -1388,7 +1515,15 @@ export function ProfileSettingsView() {
   const saveMutation = useMutation({
     mutationFn: () => apiClient.patch("/api/v1/me", { name, title }),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.me });
       addToast({ title: "Profile updated", variant: "success" });
+    },
+    onError: (err) => {
+      addToast({
+        title: "Failed to update profile",
+        description: err instanceof ApiClientError ? err.message : "Error saving profile.",
+        variant: "danger",
+      });
     },
   });
 

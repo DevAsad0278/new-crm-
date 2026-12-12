@@ -1,0 +1,267 @@
+[
+  {
+    "id": "user_elena",
+    "name": "Elena Vance",
+    "email": "elena.vance@example.com",
+    "title": "Platform Operations Lead",
+    "avatarInitials": "EV",
+    "isPlatformAdmin": true,
+    "emailVerified": true,
+    "demoCategory": "Platform Super Admin",
+    "memberships": [
+      {
+        "organizationId": "org_northstar",
+        "slug": "northstar-learning",
+        "name": "Northstar Learning Group",
+        "industry": "Education",
+        "status": "active",
+        "roles": [
+          "Support Observer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "user_alex",
+    "name": "Alex Morgan",
+    "email": "alex.morgan@example.com",
+    "title": "Organization Owner",
+    "avatarInitials": "AM",
+    "isPlatformAdmin": false,
+    "emailVerified": true,
+    "demoCategory": "Multi-Org Owner (Northstar + Vertex + Meridian)",
+    "memberships": [
+      {
+        "organizationId": "org_northstar",
+        "slug": "northstar-learning",
+        "name": "Northstar Learning Group",
+        "industry": "Education",
+        "status": "active",
+        "roles": [
+          "Organization Owner"
+        ]
+      },
+      {
+        "organizationId": "org_vertex",
+        "slug": "vertex-digital",
+        "name": "Vertex Digital Studio",
+        "industry": "Software",
+        "status": "active",
+        "roles": [
+          "Organization Admin"
+        ]
+      },
+      {
+        "organizationId": "org_meridian",
+        "slug": "meridian-trade",
+        "name": "Meridian Trade Partners",
+        "industry": "Services",
+        "status": "active",
+        "roles": [
+          "Organization Owner"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "user_sara",
+    "name": "Sara Khan",
+    "email": "sara.khan@example.com",
+    "title": "LMS Administrator",
+    "avatarInitials": "SK",
+    "isPlatformAdmin": false,
+    "emailVerified": true,
+    "demoCategory": "LMS Admin (Northstar)",
+    "memberships": [
+      {
+        "organizationId": "org_northstar",
+        "slug": "northstar-learning",
+        "name": "Northstar Learning Group",
+        "industry": "Education",
+        "status": "active",
+        "roles": [
+          "LMS Admin"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "user_omar",
+    "name": "Omar Reed",
+    "email": "omar.reed@example.com",
+    "title": "Lead Curriculum Trainer",
+    "avatarInitials": "OR",
+    "isPlatformAdmin": false,
+    "emailVerified": true,
+    "demoCategory": "LMS Trainer (Northstar)",
+    "memberships": [
+      {
+        "organizationId": "org_northstar",
+        "slug": "northstar-learning",
+        "name": "Northstar Learning Group",
+        "industry": "Education",
+        "status": "active",
+        "roles": [
+          "Trainer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "user_maya",
+    "name": "Maya Patel",
+    "email": "maya.patel@example.com",
+    "title": "Enrolled Learner",
+    "avatarInitials": "MP",
+    "isPlatformAdmin": false,
+    "emailVerified": true,
+    "demoCategory": "LMS Student (Northstar)",
+    "memberships": [
+      {
+        "organizationId": "org_northstar",
+        "slug": "northstar-learning",
+        "name": "Northstar Learning Group",
+        "industry": "Education",
+        "status": "active",
+        "roles": [
+          "Student"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "user_daniel",
+    "name": "Daniel Brooks",
+    "email": "daniel.brooks@example.com",
+    "title": "Head of People & Payroll",
+    "avatarInitials": "DB",
+    "isPlatformAdmin": false,
+    "emailVerified": true,
+    "demoCategory": "HR & Payroll Manager (Vertex)",
+    "memberships": [
+      {
+        "organizationId": "org_vertex",
+        "slug": "vertex-digital",
+        "name": "Vertex Digital Studio",
+        "industry": "Software",
+        "status": "active",
+        "roles": [
+          "HR Manager",
+          "Payroll Manager"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "user_lina",
+    "name": "Lina Ahmed",
+    "email": "lina.ahmed@example.com",
+    "title": "Senior Frontend Engineer",
+    "avatarInitials": "LA",
+    "isPlatformAdmin": false,
+    "emailVerified": true,
+    "demoCategory": "Employee Self-Service (Vertex)",
+    "memberships": [
+      {
+        "organizationId": "org_vertex",
+        "slug": "vertex-digital",
+        "name": "Vertex Digital Studio",
+        "industry": "Software",
+        "status": "active",
+        "roles": [
+          "Employee"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "user_noah",
+    "name": "Noah Williams",
+    "email": "noah.williams@example.com",
+    "title": "Commercial CRM Director",
+    "avatarInitials": "NW",
+    "isPlatformAdmin": false,
+    "emailVerified": true,
+    "demoCategory": "CRM & Recruitment Manager (Meridian)",
+    "memberships": [
+      {
+        "organizationId": "org_meridian",
+        "slug": "meridian-trade",
+        "name": "Meridian Trade Partners",
+        "industry": "Services",
+        "status": "active",
+        "roles": [
+          "CRM Manager",
+          "Recruiter"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "user_eva",
+    "name": "Eva Chen",
+    "email": "eva.chen@example.com",
+    "title": "Senior Management Accountant",
+    "avatarInitials": "EC",
+    "isPlatformAdmin": false,
+    "emailVerified": true,
+    "demoCategory": "Accountant / Finance (Meridian)",
+    "memberships": [
+      {
+        "organizationId": "org_meridian",
+        "slug": "meridian-trade",
+        "name": "Meridian Trade Partners",
+        "industry": "Services",
+        "status": "active",
+        "roles": [
+          "Accountant"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "user_morgan",
+    "name": "Morgan Ellis",
+    "email": "morgan.ellis@example.com",
+    "title": "Operations & Front Desk Manager",
+    "avatarInitials": "ME",
+    "isPlatformAdmin": false,
+    "emailVerified": true,
+    "demoCategory": "Reception & Staff Tasks Manager (Meridian)",
+    "memberships": [
+      {
+        "organizationId": "org_meridian",
+        "slug": "meridian-trade",
+        "name": "Meridian Trade Partners",
+        "industry": "Services",
+        "status": "active",
+        "roles": [
+          "Front Desk Manager",
+          "Team Manager"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "user_riley",
+    "name": "Riley Chen",
+    "email": "riley.chen@example.com",
+    "title": "Client Operations Associate",
+    "avatarInitials": "RC",
+    "isPlatformAdmin": false,
+    "emailVerified": true,
+    "demoCategory": "Staff Member (Meridian)",
+    "memberships": [
+      {
+        "organizationId": "org_meridian",
+        "slug": "meridian-trade",
+        "name": "Meridian Trade Partners",
+        "industry": "Services",
+        "status": "active",
+        "roles": [
+          "Staff Member"
+        ]
+      }
+    ]
+  }
+]

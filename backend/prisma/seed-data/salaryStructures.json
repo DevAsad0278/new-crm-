@@ -1,0 +1,32 @@
+[
+  {
+    "id": "sal_001",
+    "organizationId": "org_northstar",
+    "name": "Coordinator Grade L3",
+    "grade": "L3",
+    "baseMonthly": 5200,
+    "allowancesMonthly": 450,
+    "currency": "USD",
+    "assignedCount": 8
+  },
+  {
+    "id": "sal_002",
+    "organizationId": "org_northstar",
+    "name": "Senior Faculty Grade L5",
+    "grade": "L5",
+    "baseMonthly": 7400,
+    "allowancesMonthly": 650,
+    "currency": "USD",
+    "assignedCount": 6
+  },
+  {
+    "id": "sal_003",
+    "organizationId": "org_vertex",
+    "name": "Senior Engineer Grade L5",
+    "grade": "L5",
+    "baseMonthly": 11800,
+    "allowancesMonthly": 800,
+    "currency": "USD",
+    "assignedCount": 14
+  }
+]

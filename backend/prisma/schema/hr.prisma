@@ -1,0 +1,168 @@
+// ===== HR Module =====
+
+model HrDepartment {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  code           String
+  headName       String   @default("")
+  memberCount    Int      @default(0)
+  location       String   @default("")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+model HrDesignation {
+  id             String   @id @default(cuid())
+  organizationId String
+  title          String
+  department     String
+  level          String   @default("")
+  activeCount    Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([organizationId])
+}
+
+model HrEmployee {
+  id               String   @id @default(cuid())
+  organizationId   String
+  employeeCode     String
+  name             String
+  email            String
+  phone            String   @default("")
+  personalEmail    String?
+  nationalIdMasked String?
+  emergencyContact String?
+  address          String?
+  department       String
+  departmentId     String
+  designation      String
+  employmentType   String   @default("full_time") // full_time | part_time | contract
+  location         String   @default("")
+  status           String   @default("active") // active | on_leave | probation | offboarding
+  joinedAt         DateTime @default(now())
+  managerName      String   @default("")
+  workSchedule     String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  attendance    HrAttendance[]
+  leaveRequests HrLeaveRequest[]
+  documents     HrDocument[]
+
+  @@unique([organizationId, employeeCode])
+  @@unique([organizationId, email])
+  @@index([organizationId])
+}
+
+model HrAttendance {
+  id             String   @id @default(cuid())
+  organizationId String
+  employeeId     String
+  employeeName   String
+  department     String
+  date           DateTime
+  clockIn        String?
+  clockOut       String?
+  timezone       String   @default("UTC")
+  status         String   @default("present") // present | late | absent | missing_punch | remote
+  workHours      Float    @default(0)
+  exceptionNote  String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  employee HrEmployee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([employeeId])
+}
+
+model HrLeaveBalance {
+  id             String   @id @default(cuid())
+  organizationId String
+  employeeId     String?
+  type           String
+  used           Int      @default(0)
+  total          Int
+  remaining      Int
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([organizationId])
+  @@index([organizationId, employeeId])
+}
+
+model HrLeaveRequest {
+  id             String   @id @default(cuid())
+  organizationId String
+  employeeId     String
+  employeeName   String
+  department     String
+  leaveType      String   // Annual Leave | Sick Leave | Personal Leave | Parental Leave
+  startDate      DateTime
+  endDate        DateTime
+  days           Int
+  reason         String
+  status         String   @default("pending") // pending | approved | rejected | cancelled
+  decisionNote   String?
+  submittedAt    DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  employee HrEmployee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([employeeId])
+}
+
+model HrShift {
+  id                String   @id @default(cuid())
+  organizationId    String
+  name              String
+  timeRange         String
+  timezone          String
+  assignedEmployees Int      @default(0)
+  days              String
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([organizationId])
+}
+
+model HrPerformanceReview {
+  id             String   @id @default(cuid())
+  organizationId String
+  employeeName   String
+  department     String
+  cycle          String
+  reviewerName   String
+  rating         String
+  status         String   @default("self_assessment") // completed | in_review | self_assessment
+  updatedAt      DateTime @default(now())
+  createdAt      DateTime @default(now())
+
+  @@index([organizationId])
+}
+
+model HrDocument {
+  id             String   @id @default(cuid())
+  organizationId String
+  employeeId     String
+  employeeName   String
+  title          String
+  category       String   // Contract | Policy | Tax Form | Certificate
+  uploadedAt     DateTime @default(now())
+  fileSize       String   @default("0 KB")
+  status         String   @default("verified") // verified | pending_signature
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  employee HrEmployee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([employeeId])
+}

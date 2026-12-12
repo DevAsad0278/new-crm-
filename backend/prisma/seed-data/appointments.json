@@ -1,0 +1,38 @@
+[
+  {
+    "id": "appt_001",
+    "organizationId": "org_meridian",
+    "visitorName": "Julian Mercer",
+    "company": "Mercer & Sons Audit",
+    "hostName": "Eva Chen",
+    "location": "London HQ · Floor 3",
+    "purpose": "Quarterly audit review",
+    "scheduledAt": "2026-12-12T15:00:00Z",
+    "timezone": "Europe/London",
+    "status": "confirmed"
+  },
+  {
+    "id": "appt_002",
+    "organizationId": "org_meridian",
+    "visitorName": "Claire Ashworth",
+    "company": "Alder & Co Logistics",
+    "hostName": "Noah Williams",
+    "location": "London HQ · Boardroom A",
+    "purpose": "Enterprise contract review",
+    "scheduledAt": "2026-12-14T10:00:00Z",
+    "timezone": "Europe/London",
+    "status": "confirmed"
+  },
+  {
+    "id": "appt_003",
+    "organizationId": "org_meridian",
+    "visitorName": "Liam Gallagher",
+    "company": "Candidate",
+    "hostName": "Morgan Ellis",
+    "location": "London HQ · Room 2",
+    "purpose": "Operations Coordinator interview",
+    "scheduledAt": "2026-12-15T11:00:00Z",
+    "timezone": "Europe/London",
+    "status": "confirmed"
+  }
+]
