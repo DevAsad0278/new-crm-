@@ -1,0 +1,174 @@
+{
+  "user_elena:org_northstar": {
+    "organizationId": "org_northstar",
+    "userId": "user_elena",
+    "roles": [
+      "Support Observer"
+    ],
+    "permissions": [
+      "workspace.people.read",
+      "workspace.audit.read"
+    ]
+  },
+  "user_alex:org_northstar": {
+    "organizationId": "org_northstar",
+    "userId": "user_alex",
+    "roles": [
+      "Organization Owner"
+    ],
+    "permissions": [
+      "*"
+    ],
+    "lmsRole": "admin",
+    "hrRole": "admin"
+  },
+  "user_alex:org_vertex": {
+    "organizationId": "org_vertex",
+    "userId": "user_alex",
+    "roles": [
+      "Organization Admin"
+    ],
+    "permissions": [
+      "*"
+    ],
+    "hrRole": "admin"
+  },
+  "user_alex:org_meridian": {
+    "organizationId": "org_meridian",
+    "userId": "user_alex",
+    "roles": [
+      "Organization Owner"
+    ],
+    "permissions": [
+      "*"
+    ],
+    "tasksRole": "admin",
+    "receptionRole": "admin"
+  },
+  "user_sara:org_northstar": {
+    "organizationId": "org_northstar",
+    "userId": "user_sara",
+    "roles": [
+      "LMS Admin"
+    ],
+    "permissions": [
+      "lms.*",
+      "workspace.people.read"
+    ],
+    "lmsRole": "admin"
+  },
+  "user_omar:org_northstar": {
+    "organizationId": "org_northstar",
+    "userId": "user_omar",
+    "roles": [
+      "Trainer"
+    ],
+    "permissions": [
+      "lms.course.read",
+      "lms.assessment.grade",
+      "lms.reports.read"
+    ],
+    "lmsRole": "trainer"
+  },
+  "user_maya:org_northstar": {
+    "organizationId": "org_northstar",
+    "userId": "user_maya",
+    "roles": [
+      "Student"
+    ],
+    "permissions": [
+      "lms.course.read"
+    ],
+    "lmsRole": "student"
+  },
+  "user_daniel:org_vertex": {
+    "organizationId": "org_vertex",
+    "userId": "user_daniel",
+    "roles": [
+      "HR Manager",
+      "Payroll Manager"
+    ],
+    "permissions": [
+      "hr.*",
+      "payroll.read",
+      "payroll.run.create",
+      "payroll.run.approve",
+      "payroll.payslip.self",
+      "equipment.asset.read",
+      "workspace.people.read"
+    ],
+    "hrRole": "manager"
+  },
+  "user_lina:org_vertex": {
+    "organizationId": "org_vertex",
+    "userId": "user_lina",
+    "roles": [
+      "Employee"
+    ],
+    "permissions": [
+      "hr.employee.read",
+      "payroll.payslip.self",
+      "equipment.asset.read"
+    ],
+    "hrRole": "employee"
+  },
+  "user_noah:org_meridian": {
+    "organizationId": "org_meridian",
+    "userId": "user_noah",
+    "roles": [
+      "CRM Manager",
+      "Recruiter"
+    ],
+    "permissions": [
+      "crm.*",
+      "recruitment.*",
+      "workspace.people.read"
+    ]
+  },
+  "user_eva:org_meridian": {
+    "organizationId": "org_meridian",
+    "userId": "user_eva",
+    "roles": [
+      "Accountant"
+    ],
+    "permissions": [
+      "finance.*",
+      "workspace.people.read"
+    ]
+  },
+  "user_morgan:org_meridian": {
+    "organizationId": "org_meridian",
+    "userId": "user_morgan",
+    "roles": [
+      "Front Desk Manager",
+      "Team Manager"
+    ],
+    "permissions": [
+      "reception.*",
+      "staff_tasks.task.read",
+      "staff_tasks.task.create",
+      "staff_tasks.task.update",
+      "staff_tasks.task.assign",
+      "staff_tasks.task.approve",
+      "staff_tasks.task.export",
+      "workspace.people.read"
+    ],
+    "tasksRole": "manager",
+    "receptionRole": "manager"
+  },
+  "user_riley:org_meridian": {
+    "organizationId": "org_meridian",
+    "userId": "user_riley",
+    "roles": [
+      "Staff Member"
+    ],
+    "permissions": [
+      "staff_tasks.task.read",
+      "staff_tasks.task.update",
+      "staff_tasks.task.submit_for_review",
+      "reception.visitor.read"
+    ],
+    "tasksRole": "staff",
+    "receptionRole": "host"
+  }
+}

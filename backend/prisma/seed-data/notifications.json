@@ -1,0 +1,42 @@
+[
+  {
+    "id": "notif_001",
+    "organizationId": "org_northstar",
+    "title": "Payroll trial ends in 14 days",
+    "message": "Your Payroll module trial for Northstar Learning Group runs until Dec 26, 2026.",
+    "category": "billing",
+    "read": false,
+    "createdAt": "2026-12-12T08:15:00Z",
+    "href": "/subscription"
+  },
+  {
+    "id": "notif_002",
+    "organizationId": "org_northstar",
+    "title": "2 assignment submissions awaiting review",
+    "message": "Workplace Communication Cohort B has new submissions ready for trainer grading.",
+    "category": "lms",
+    "read": false,
+    "createdAt": "2026-12-12T07:45:00Z",
+    "href": "/lms/assignments"
+  },
+  {
+    "id": "notif_003",
+    "organizationId": "org_meridian",
+    "title": "Visitor Casey Rivera checked in",
+    "message": "Checked in at London HQ Front Desk to meet Morgan Ellis (Badge #V-204).",
+    "category": "reception",
+    "read": false,
+    "createdAt": "2026-12-12T09:31:00Z",
+    "href": "/reception/visitors"
+  },
+  {
+    "id": "notif_004",
+    "organizationId": "org_meridian",
+    "title": "Task submitted for manager approval",
+    "message": "Q4 Vendor Contract Audit was moved to In Review by Riley Chen.",
+    "category": "staff_tasks",
+    "read": false,
+    "createdAt": "2026-12-12T10:05:00Z",
+    "href": "/staff-tasks/board"
+  }
+]

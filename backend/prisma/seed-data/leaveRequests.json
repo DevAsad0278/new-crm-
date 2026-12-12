@@ -1,0 +1,45 @@
+[
+  {
+    "id": "lv_001",
+    "organizationId": "org_northstar",
+    "employeeId": "emp_demo_001",
+    "employeeName": "Jordan Lee",
+    "department": "Learning Operations",
+    "leaveType": "Annual Leave",
+    "startDate": "2026-12-21",
+    "endDate": "2026-12-24",
+    "days": 4,
+    "reason": "Year-end family travel",
+    "status": "pending",
+    "submittedAt": "2026-12-10T10:15:00Z"
+  },
+  {
+    "id": "lv_002",
+    "organizationId": "org_northstar",
+    "employeeId": "emp_demo_002",
+    "employeeName": "Taylor Morgan",
+    "department": "Administration",
+    "leaveType": "Annual Leave",
+    "startDate": "2026-12-11",
+    "endDate": "2026-12-13",
+    "days": 3,
+    "reason": "Scheduled time off",
+    "status": "approved",
+    "decisionNote": "Coverage confirmed with Sara Khan.",
+    "submittedAt": "2026-12-02T09:00:00Z"
+  },
+  {
+    "id": "lv_003",
+    "organizationId": "org_vertex",
+    "employeeId": "emp_demo_004",
+    "employeeName": "Lina Ahmed",
+    "department": "Engineering",
+    "leaveType": "Personal Leave",
+    "startDate": "2026-12-19",
+    "endDate": "2026-12-20",
+    "days": 2,
+    "reason": "Relocation logistics",
+    "status": "pending",
+    "submittedAt": "2026-12-11T15:20:00Z"
+  }
+]

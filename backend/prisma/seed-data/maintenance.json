@@ -1,0 +1,15 @@
+[
+  {
+    "id": "mnt_001",
+    "organizationId": "org_vertex",
+    "assetId": "ast_004",
+    "assetTag": "VX-AV-019",
+    "assetName": "Poly Studio X50 Bar",
+    "issue": "Firmware & microphone array calibration",
+    "vendor": "Bay AV Care",
+    "scheduledDate": "2026-12-14",
+    "cost": 240,
+    "currency": "USD",
+    "status": "in_progress"
+  }
+]

@@ -1,0 +1,198 @@
+[
+  {
+    "id": "mem_001",
+    "userId": "user_alex",
+    "organizationId": "org_northstar",
+    "name": "Alex Morgan",
+    "email": "alex.morgan@example.com",
+    "title": "Managing Director",
+    "department": "Executive",
+    "departmentId": "dept_ns_exec",
+    "roles": [
+      "Organization Owner"
+    ],
+    "roleIds": [
+      "role_ns_owner"
+    ],
+    "status": "active",
+    "joinedAt": "2025-01-15",
+    "lastActiveAt": "2026-12-12T10:35:00Z"
+  },
+  {
+    "id": "mem_002",
+    "userId": "user_sara",
+    "organizationId": "org_northstar",
+    "name": "Sara Khan",
+    "email": "sara.khan@example.com",
+    "title": "LMS Administrator",
+    "department": "Learning Operations",
+    "departmentId": "dept_ns_learn",
+    "roles": [
+      "LMS Admin"
+    ],
+    "roleIds": [
+      "role_ns_lms_admin"
+    ],
+    "status": "active",
+    "joinedAt": "2025-02-02",
+    "lastActiveAt": "2026-12-12T09:40:00Z"
+  },
+  {
+    "id": "mem_003",
+    "userId": "user_omar",
+    "organizationId": "org_northstar",
+    "name": "Omar Reed",
+    "email": "omar.reed@example.com",
+    "title": "Lead Curriculum Trainer",
+    "department": "Faculty",
+    "departmentId": "dept_ns_faculty",
+    "roles": [
+      "Trainer"
+    ],
+    "roleIds": [
+      "role_ns_trainer"
+    ],
+    "status": "active",
+    "joinedAt": "2025-02-18",
+    "lastActiveAt": "2026-12-12T08:50:00Z"
+  },
+  {
+    "id": "mem_004",
+    "userId": "user_maya",
+    "organizationId": "org_northstar",
+    "name": "Maya Patel",
+    "email": "maya.patel@example.com",
+    "title": "Cohort 2026 Learner",
+    "department": "Student Body",
+    "departmentId": "dept_ns_students",
+    "roles": [
+      "Student"
+    ],
+    "roleIds": [
+      "role_ns_student"
+    ],
+    "status": "active",
+    "joinedAt": "2026-09-01",
+    "lastActiveAt": "2026-12-12T10:12:00Z"
+  },
+  {
+    "id": "mem_005",
+    "userId": "user_daniel",
+    "organizationId": "org_vertex",
+    "name": "Daniel Brooks",
+    "email": "daniel.brooks@example.com",
+    "title": "Head of People & Payroll",
+    "department": "People Ops",
+    "departmentId": "dept_vx_people",
+    "roles": [
+      "HR Manager",
+      "Payroll Manager"
+    ],
+    "roleIds": [
+      "role_vx_hr",
+      "role_vx_payroll"
+    ],
+    "status": "active",
+    "joinedAt": "2025-04-03",
+    "lastActiveAt": "2026-12-12T09:50:00Z"
+  },
+  {
+    "id": "mem_006",
+    "userId": "user_lina",
+    "organizationId": "org_vertex",
+    "name": "Lina Ahmed",
+    "email": "lina.ahmed@example.com",
+    "title": "Senior Frontend Engineer",
+    "department": "Engineering",
+    "departmentId": "dept_vx_eng",
+    "roles": [
+      "Employee"
+    ],
+    "roleIds": [
+      "role_vx_emp"
+    ],
+    "status": "active",
+    "joinedAt": "2025-05-12",
+    "lastActiveAt": "2026-12-12T09:15:00Z"
+  },
+  {
+    "id": "mem_007",
+    "userId": "user_noah",
+    "organizationId": "org_meridian",
+    "name": "Noah Williams",
+    "email": "noah.williams@example.com",
+    "title": "Commercial CRM Director",
+    "department": "Commercial",
+    "departmentId": "dept_md_comm",
+    "roles": [
+      "CRM Manager",
+      "Recruiter"
+    ],
+    "roleIds": [
+      "role_md_crm",
+      "role_md_rec"
+    ],
+    "status": "active",
+    "joinedAt": "2024-09-21",
+    "lastActiveAt": "2026-12-12T11:02:00Z"
+  },
+  {
+    "id": "mem_008",
+    "userId": "user_eva",
+    "organizationId": "org_meridian",
+    "name": "Eva Chen",
+    "email": "eva.chen@example.com",
+    "title": "Senior Management Accountant",
+    "department": "Finance",
+    "departmentId": "dept_md_fin",
+    "roles": [
+      "Accountant"
+    ],
+    "roleIds": [
+      "role_md_fin"
+    ],
+    "status": "active",
+    "joinedAt": "2024-10-08",
+    "lastActiveAt": "2026-12-12T10:44:00Z"
+  },
+  {
+    "id": "mem_009",
+    "userId": "user_morgan",
+    "organizationId": "org_meridian",
+    "name": "Morgan Ellis",
+    "email": "morgan.ellis@example.com",
+    "title": "Operations & Front Desk Manager",
+    "department": "Workplace Operations",
+    "departmentId": "dept_md_ops",
+    "roles": [
+      "Front Desk Manager",
+      "Team Manager"
+    ],
+    "roleIds": [
+      "role_md_recp",
+      "role_md_tasks_mgr"
+    ],
+    "status": "active",
+    "joinedAt": "2025-01-19",
+    "lastActiveAt": "2026-12-12T11:05:00Z"
+  },
+  {
+    "id": "mem_010",
+    "userId": "user_riley",
+    "organizationId": "org_meridian",
+    "name": "Riley Chen",
+    "email": "riley.chen@example.com",
+    "title": "Client Operations Associate",
+    "department": "Client Delivery",
+    "departmentId": "dept_md_deliv",
+    "roles": [
+      "Staff Member"
+    ],
+    "roleIds": [
+      "role_md_staff"
+    ],
+    "status": "active",
+    "joinedAt": "2025-06-14",
+    "lastActiveAt": "2026-12-12T10:55:00Z"
+  }
+]

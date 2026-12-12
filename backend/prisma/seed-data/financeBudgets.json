@@ -1,0 +1,35 @@
+[
+  {
+    "id": "bud_001",
+    "organizationId": "org_meridian",
+    "department": "Commercial",
+    "category": "Travel & Events",
+    "period": "Q4 2026",
+    "allocatedAmount": 18000,
+    "actualAmount": 14120,
+    "approvalThreshold": 1500,
+    "currency": "GBP"
+  },
+  {
+    "id": "bud_002",
+    "organizationId": "org_meridian",
+    "department": "Workplace Operations",
+    "category": "Facilities & Front Desk",
+    "period": "Q4 2026",
+    "allocatedAmount": 32000,
+    "actualAmount": 29450,
+    "approvalThreshold": 2500,
+    "currency": "GBP"
+  },
+  {
+    "id": "bud_003",
+    "organizationId": "org_meridian",
+    "department": "Finance",
+    "category": "Audit & Advisory",
+    "period": "Q4 2026",
+    "allocatedAmount": 24000,
+    "actualAmount": 16800,
+    "approvalThreshold": 5000,
+    "currency": "GBP"
+  }
+]

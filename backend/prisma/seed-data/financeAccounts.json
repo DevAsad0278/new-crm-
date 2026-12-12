@@ -1,0 +1,42 @@
+[
+  {
+    "id": "acc_001",
+    "organizationId": "org_meridian",
+    "code": "1010",
+    "name": "Barclays Operating GBP",
+    "type": "Asset",
+    "balance": 284500,
+    "currency": "GBP",
+    "lastReconciledAt": "2026-12-11"
+  },
+  {
+    "id": "acc_002",
+    "organizationId": "org_meridian",
+    "code": "1200",
+    "name": "Accounts Receivable",
+    "type": "Asset",
+    "balance": 68400,
+    "currency": "GBP",
+    "lastReconciledAt": "2026-12-12"
+  },
+  {
+    "id": "acc_003",
+    "organizationId": "org_meridian",
+    "code": "2010",
+    "name": "Accounts Payable",
+    "type": "Liability",
+    "balance": 21800,
+    "currency": "GBP",
+    "lastReconciledAt": "2026-12-11"
+  },
+  {
+    "id": "acc_004",
+    "organizationId": "org_meridian",
+    "code": "4000",
+    "name": "Advisory & Retainer Revenue",
+    "type": "Revenue",
+    "balance": 612000,
+    "currency": "GBP",
+    "lastReconciledAt": "2026-12-12"
+  }
+]

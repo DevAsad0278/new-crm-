@@ -1,0 +1,46 @@
+[
+  {
+    "id": "binv_001",
+    "organizationId": "org_northstar",
+    "invoiceNumber": "SUB-2026-1204",
+    "issuedAt": "2026-12-12",
+    "dueAt": "2026-12-12",
+    "amount": 287,
+    "currency": "USD",
+    "status": "paid",
+    "description": "Professional Plan — LMS + HR (Monthly)"
+  },
+  {
+    "id": "binv_002",
+    "organizationId": "org_northstar",
+    "invoiceNumber": "SUB-2026-1104",
+    "issuedAt": "2026-11-12",
+    "dueAt": "2026-11-12",
+    "amount": 287,
+    "currency": "USD",
+    "status": "paid",
+    "description": "Professional Plan — LMS + HR (Monthly)"
+  },
+  {
+    "id": "binv_003",
+    "organizationId": "org_meridian",
+    "invoiceNumber": "SUB-2026-1201",
+    "issuedAt": "2026-12-01",
+    "dueAt": "2026-12-15",
+    "amount": 420,
+    "currency": "GBP",
+    "status": "open",
+    "description": "Enterprise Modular Suite — 5 Active Modules"
+  },
+  {
+    "id": "binv_004",
+    "organizationId": "org_apex",
+    "invoiceNumber": "SUB-2026-1101",
+    "issuedAt": "2026-11-01",
+    "dueAt": "2026-11-15",
+    "amount": 149,
+    "currency": "CAD",
+    "status": "failed",
+    "description": "Starter Plan — Payment retry required"
+  }
+]

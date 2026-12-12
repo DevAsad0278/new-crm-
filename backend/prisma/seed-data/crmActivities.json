@@ -1,0 +1,42 @@
+[
+  {
+    "id": "cact_001",
+    "organizationId": "org_meridian",
+    "type": "call",
+    "subject": "Follow up on enterprise contract terms",
+    "leadName": "Claire Ashworth",
+    "ownerName": "Noah Williams",
+    "dueAt": "2026-12-12T14:00:00Z",
+    "status": "due_today"
+  },
+  {
+    "id": "cact_002",
+    "organizationId": "org_meridian",
+    "type": "meeting",
+    "subject": "Security & SLA alignment call",
+    "leadName": "Henrik Lindqvist",
+    "ownerName": "Noah Williams",
+    "dueAt": "2026-12-13T10:30:00Z",
+    "status": "upcoming"
+  },
+  {
+    "id": "cact_003",
+    "organizationId": "org_meridian",
+    "type": "email",
+    "subject": "Send introductory pricing sheet",
+    "leadName": "Priya Nair",
+    "ownerName": "Noah Williams",
+    "dueAt": "2026-12-10T16:00:00Z",
+    "status": "overdue"
+  },
+  {
+    "id": "cact_004",
+    "organizationId": "org_meridian",
+    "type": "note",
+    "subject": "Kickoff handover completed",
+    "leadName": "Sophia Bell",
+    "ownerName": "Noah Williams",
+    "dueAt": "2026-12-06T12:00:00Z",
+    "status": "completed"
+  }
+]

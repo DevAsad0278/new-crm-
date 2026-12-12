@@ -1,0 +1,29 @@
+[
+  {
+    "id": "sh_001",
+    "organizationId": "org_northstar",
+    "name": "Standard Campus Shift",
+    "timeRange": "09:00 – 17:30",
+    "timezone": "America/New_York",
+    "assignedEmployees": 22,
+    "days": "Mon – Fri"
+  },
+  {
+    "id": "sh_002",
+    "organizationId": "org_northstar",
+    "name": "Evening Cohort Support",
+    "timeRange": "13:00 – 21:00",
+    "timezone": "America/New_York",
+    "assignedEmployees": 6,
+    "days": "Mon – Fri"
+  },
+  {
+    "id": "sh_003",
+    "organizationId": "org_vertex",
+    "name": "Core Pacific Engineering",
+    "timeRange": "09:30 – 18:00",
+    "timezone": "America/Los_Angeles",
+    "assignedEmployees": 30,
+    "days": "Mon – Fri"
+  }
+]

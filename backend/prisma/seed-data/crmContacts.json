@@ -1,0 +1,35 @@
+[
+  {
+    "id": "cnt_001",
+    "organizationId": "org_meridian",
+    "name": "Claire Ashworth",
+    "role": "VP Supply Chain",
+    "company": "Alder & Co Logistics",
+    "email": "claire.ashworth@example.com",
+    "phone": "+44 20 7946 0112",
+    "ownerName": "Noah Williams",
+    "status": "active"
+  },
+  {
+    "id": "cnt_002",
+    "organizationId": "org_meridian",
+    "name": "Henrik Lindqvist",
+    "role": "Director of Operations",
+    "company": "Nordic Marine Freight",
+    "email": "henrik.lindqvist@example.com",
+    "phone": "+44 20 7946 0421",
+    "ownerName": "Noah Williams",
+    "status": "active"
+  },
+  {
+    "id": "cnt_003",
+    "organizationId": "org_meridian",
+    "name": "Sophia Bell",
+    "role": "Procurement Lead",
+    "company": "Cambridge BioLabs",
+    "email": "sophia.bell@example.com",
+    "phone": "+44 20 7946 0750",
+    "ownerName": "Noah Williams",
+    "status": "active"
+  }
+]

@@ -1,0 +1,138 @@
+{
+  "org_northstar": {
+    "id": "sub_demo_001",
+    "organizationId": "org_northstar",
+    "planId": "plan_professional",
+    "planName": "Professional",
+    "status": "active",
+    "billingInterval": "monthly",
+    "currency": "USD",
+    "monthlyTotal": 287,
+    "currentPeriodStart": "2026-12-12",
+    "currentPeriodEnd": "2027-01-12",
+    "modules": [
+      {
+        "module": "lms",
+        "status": "active",
+        "limits": {
+          "students": 500
+        }
+      },
+      {
+        "module": "hr",
+        "status": "active",
+        "limits": {
+          "seats": 50
+        }
+      },
+      {
+        "module": "payroll",
+        "status": "trialing",
+        "trialEndsAt": "2026-12-26"
+      }
+    ],
+    "limits": {
+      "seats": 50,
+      "students": 500,
+      "storageGb": 100
+    }
+  },
+  "org_vertex": {
+    "id": "sub_demo_002",
+    "organizationId": "org_vertex",
+    "planId": "plan_professional",
+    "planName": "Professional",
+    "status": "active",
+    "billingInterval": "annual",
+    "currency": "USD",
+    "monthlyTotal": 276,
+    "currentPeriodStart": "2026-04-03",
+    "currentPeriodEnd": "2027-04-03",
+    "modules": [
+      {
+        "module": "hr",
+        "status": "active"
+      },
+      {
+        "module": "payroll",
+        "status": "active"
+      },
+      {
+        "module": "crm",
+        "status": "active"
+      },
+      {
+        "module": "equipment",
+        "status": "active"
+      }
+    ],
+    "limits": {
+      "seats": 60,
+      "storageGb": 150
+    }
+  },
+  "org_meridian": {
+    "id": "sub_demo_003",
+    "organizationId": "org_meridian",
+    "planId": "plan_enterprise",
+    "planName": "Enterprise",
+    "status": "active",
+    "billingInterval": "monthly",
+    "currency": "GBP",
+    "monthlyTotal": 420,
+    "currentPeriodStart": "2026-12-01",
+    "currentPeriodEnd": "2027-01-01",
+    "modules": [
+      {
+        "module": "crm",
+        "status": "active"
+      },
+      {
+        "module": "recruitment",
+        "status": "active"
+      },
+      {
+        "module": "finance",
+        "status": "active"
+      },
+      {
+        "module": "reception",
+        "status": "active"
+      },
+      {
+        "module": "staff_tasks",
+        "status": "active"
+      }
+    ],
+    "limits": {
+      "seats": 75,
+      "storageGb": 200
+    }
+  },
+  "org_apex": {
+    "id": "sub_demo_004",
+    "organizationId": "org_apex",
+    "planId": "plan_starter",
+    "planName": "Starter",
+    "status": "suspended",
+    "billingInterval": "monthly",
+    "currency": "CAD",
+    "monthlyTotal": 149,
+    "currentPeriodStart": "2026-11-01",
+    "currentPeriodEnd": "2026-12-01",
+    "modules": [
+      {
+        "module": "hr",
+        "status": "suspended"
+      },
+      {
+        "module": "equipment",
+        "status": "suspended"
+      }
+    ],
+    "limits": {
+      "seats": 25,
+      "storageGb": 50
+    }
+  }
+}

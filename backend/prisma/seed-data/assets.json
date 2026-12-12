@@ -1,0 +1,63 @@
+[
+  {
+    "id": "ast_001",
+    "organizationId": "org_vertex",
+    "assetTag": "VX-MBP-041",
+    "name": "MacBook Pro 16\" M4 Pro",
+    "category": "Laptop",
+    "serialNumber": "C02ZM8K2MD6R",
+    "location": "San Francisco",
+    "purchaseDate": "2025-05-01",
+    "purchaseValue": 2899,
+    "currency": "USD",
+    "warrantyEndDate": "2028-05-01",
+    "status": "assigned",
+    "assigneeName": "Lina Ahmed",
+    "handoverConfirmed": true
+  },
+  {
+    "id": "ast_002",
+    "organizationId": "org_vertex",
+    "assetTag": "VX-MON-112",
+    "name": "Dell UltraSharp 32\" 4K",
+    "category": "Monitor",
+    "serialNumber": "CN-09X4M-74261",
+    "location": "San Francisco",
+    "purchaseDate": "2025-05-01",
+    "purchaseValue": 849,
+    "currency": "USD",
+    "warrantyEndDate": "2027-01-15",
+    "status": "assigned",
+    "assigneeName": "Lina Ahmed",
+    "handoverConfirmed": true
+  },
+  {
+    "id": "ast_003",
+    "organizationId": "org_vertex",
+    "assetTag": "VX-MBP-058",
+    "name": "MacBook Pro 14\" M4",
+    "category": "Laptop",
+    "serialNumber": "C02ZN1L9MD6T",
+    "location": "SF Vault",
+    "purchaseDate": "2026-02-14",
+    "purchaseValue": 2199,
+    "currency": "USD",
+    "warrantyEndDate": "2029-02-14",
+    "status": "available"
+  },
+  {
+    "id": "ast_004",
+    "organizationId": "org_vertex",
+    "assetTag": "VX-AV-019",
+    "name": "Poly Studio X50 Bar",
+    "category": "Audio/Video",
+    "serialNumber": "PLX-99281-SF",
+    "location": "Boardroom B",
+    "purchaseDate": "2024-03-10",
+    "purchaseValue": 3200,
+    "currency": "USD",
+    "warrantyEndDate": "2026-12-28",
+    "status": "maintenance",
+    "returnDueAt": "2026-12-15"
+  }
+]

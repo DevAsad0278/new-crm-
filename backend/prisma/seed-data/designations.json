@@ -1,0 +1,42 @@
+[
+  {
+    "id": "des_001",
+    "organizationId": "org_northstar",
+    "title": "Program Coordinator",
+    "department": "Learning Operations",
+    "level": "L3",
+    "activeCount": 4
+  },
+  {
+    "id": "des_002",
+    "organizationId": "org_northstar",
+    "title": "Lead Curriculum Trainer",
+    "department": "Faculty",
+    "level": "L5",
+    "activeCount": 3
+  },
+  {
+    "id": "des_003",
+    "organizationId": "org_northstar",
+    "title": "Office Manager",
+    "department": "Administration",
+    "level": "L4",
+    "activeCount": 1
+  },
+  {
+    "id": "des_004",
+    "organizationId": "org_vertex",
+    "title": "Senior Frontend Engineer",
+    "department": "Engineering",
+    "level": "L5",
+    "activeCount": 6
+  },
+  {
+    "id": "des_005",
+    "organizationId": "org_vertex",
+    "title": "Staff Product Designer",
+    "department": "Product Design",
+    "level": "L6",
+    "activeCount": 2
+  }
+]

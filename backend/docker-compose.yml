@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: veridian-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: veridian
+      POSTGRES_PASSWORD: veridian
+      POSTGRES_DB: veridian
+    ports:
+      - "5433:5432"
+    volumes:
+      - veridian_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U veridian"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  veridian_pgdata:

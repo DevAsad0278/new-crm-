@@ -1,0 +1,41 @@
+[
+  {
+    "id": "exp_001",
+    "organizationId": "org_meridian",
+    "title": "London Client Summit Catering",
+    "submittedBy": "Morgan Ellis",
+    "category": "Events & Hospitality",
+    "costCenter": "Workplace Ops",
+    "amount": 640,
+    "currency": "GBP",
+    "incurredAt": "2026-12-09",
+    "receiptFileName": "receipt-summit-640.pdf",
+    "status": "pending_approval"
+  },
+  {
+    "id": "exp_002",
+    "organizationId": "org_meridian",
+    "title": "Eurostar Client Visit — Brussels",
+    "submittedBy": "Noah Williams",
+    "category": "Travel",
+    "costCenter": "Commercial",
+    "amount": 318,
+    "currency": "GBP",
+    "incurredAt": "2026-12-04",
+    "receiptFileName": "eurostar-dec04.pdf",
+    "status": "approved"
+  },
+  {
+    "id": "exp_003",
+    "organizationId": "org_meridian",
+    "title": "Annual Audit Software License",
+    "submittedBy": "Eva Chen",
+    "category": "Software",
+    "costCenter": "Finance",
+    "amount": 1290,
+    "currency": "GBP",
+    "incurredAt": "2026-11-29",
+    "receiptFileName": "license-inv-89.pdf",
+    "status": "reimbursed"
+  }
+]
