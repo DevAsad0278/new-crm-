@@ -1,5 +1,9 @@
 import { Module } from '@nestjs/common';
+import { CrmController } from './crm.controller';
+import { CrmService } from './crm.service';
 
-/** TODO: owned by the Crm worker. Replace this stub with controllers/providers. */
-@Module({})
+@Module({
+  controllers: [CrmController],
+  providers: [CrmService],
+})
 export class CrmModule {}

@@ -1,5 +1,9 @@
 import { Module } from '@nestjs/common';
+import { RecruitmentController } from './recruitment.controller';
+import { RecruitmentService } from './recruitment.service';
 
-/** TODO: owned by the Recruitment worker. Replace this stub with controllers/providers. */
-@Module({})
+@Module({
+  controllers: [RecruitmentController],
+  providers: [RecruitmentService],
+})
 export class RecruitmentModule {}

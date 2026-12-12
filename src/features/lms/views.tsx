@@ -387,13 +387,47 @@ export function LmsCoursesView() {
 
 export function LmsCourseDetailView() {
   const params = useParams<{ courseId: string }>();
-  const { organization } = useWorkspace();
+  const { organization, membership } = useWorkspace();
+  const queryClient = useQueryClient();
+  const { addToast } = useUiStore();
+  const canPublish = hasPermission(membership, "lms.course.publish");
+  const canManage = hasPermission(membership, "lms.course.manage");
+  const [lessonOpen, setLessonOpen] = React.useState(false);
+  const [moduleTitle, setModuleTitle] = React.useState("Module 1");
+  const [lessonTitle, setLessonTitle] = React.useState("");
+  const [durationMinutes, setDurationMinutes] = React.useState("15");
 
   const canAccess = useCanAccessModule("lms");
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: queryKeys.org.moduleData(organization.id, "lms", `course-${params.courseId}`),
     queryFn: () => apiClient.get<{ course: LmsCourseRecord }>(`/api/v1/organizations/${organization.id}/lms/courses/${params.courseId}`),
     enabled: canAccess,
+  });
+
+  const publishMutation = useMutation({
+    mutationFn: (publish: boolean) =>
+      apiClient.post(`/api/v1/organizations/${organization.id}/lms/courses/${params.courseId}/${publish ? "publish" : "unpublish"}`),
+    onSuccess: (_d, publish) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "lms", `course-${params.courseId}`) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "lms", "courses") });
+      addToast({ title: publish ? "Course published" : "Course moved to draft", variant: "success" });
+    },
+  });
+
+  const addLessonMutation = useMutation({
+    mutationFn: () =>
+      apiClient.post(`/api/v1/organizations/${organization.id}/lms/courses/${params.courseId}/lessons`, {
+        moduleTitle,
+        title: lessonTitle,
+        durationMinutes: Number(durationMinutes) || 15,
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "lms", `course-${params.courseId}`) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "lms", "courses") });
+      setLessonOpen(false);
+      setLessonTitle("");
+      addToast({ title: "Lesson added", variant: "success" });
+    },
   });
 
   if (!canAccess) return <ModuleAccessGuard moduleKey="lms">{null}</ModuleAccessGuard>;
@@ -409,6 +443,26 @@ export function LmsCourseDetailView() {
         title={c.title}
         description={`Trainer: ${c.trainerName} · ${c.durationHours} hours · ${c.enrolledStudents} enrolled`}
         badge={<StatusBadge status={c.status} />}
+        actions={
+          <div className="flex items-center gap-2">
+            {canManage && (
+              <Button size="sm" variant="outline" onClick={() => setLessonOpen(true)}>
+                <Plus className="h-3.5 w-3.5" />
+                Add Lesson
+              </Button>
+            )}
+            {canPublish && c.status !== "archived" && (
+              <Button
+                size="sm"
+                variant={c.status === "published" ? "outline" : "primary"}
+                loading={publishMutation.isPending}
+                onClick={() => publishMutation.mutate(c.status !== "published")}
+              >
+                {c.status === "published" ? "Unpublish" : "Publish Course"}
+              </Button>
+            )}
+          </div>
+        }
       />
 
       <div className="grid gap-5 lg:grid-cols-12">
@@ -456,6 +510,24 @@ export function LmsCourseDetailView() {
           </Card>
         </div>
       </div>
+
+      <DrawerForm
+        open={lessonOpen}
+        onOpenChange={setLessonOpen}
+        title="Add lesson"
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setLessonOpen(false)}>Cancel</Button>
+            <Button disabled={!lessonTitle.trim()} loading={addLessonMutation.isPending} onClick={() => addLessonMutation.mutate()}>Add Lesson</Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <div className="space-y-1.5"><Label>Module Title</Label><Input value={moduleTitle} onChange={(e) => setModuleTitle(e.target.value)} /></div>
+          <div className="space-y-1.5"><Label>Lesson Title</Label><Input value={lessonTitle} onChange={(e) => setLessonTitle(e.target.value)} /></div>
+          <div className="space-y-1.5"><Label>Duration (minutes)</Label><Input type="number" min={1} value={durationMinutes} onChange={(e) => setDurationMinutes(e.target.value)} /></div>
+        </div>
+      </DrawerForm>
     </ModuleAccessGuard>
   );
 }
@@ -463,6 +535,7 @@ export function LmsCourseDetailView() {
 export function LmsLessonPlayerView() {
   const params = useParams<{ lessonId: string }>();
   const { organization } = useWorkspace();
+  const queryClient = useQueryClient();
   const { addToast } = useUiStore();
   const [showTranscript, setShowTranscript] = React.useState(true);
   const [issueOpen, setIssueOpen] = React.useState(false);
@@ -475,6 +548,20 @@ export function LmsLessonPlayerView() {
         `/api/v1/organizations/${organization.id}/lms/lessons/${params.lessonId}`
       ),
     enabled: canAccess,
+  });
+
+  const completeMutation = useMutation({
+    mutationFn: () =>
+      apiClient.post(`/api/v1/organizations/${organization.id}/lms/lessons/${params.lessonId}/progress`, {
+        progressPercent: 100,
+        completed: true,
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "lms", `lesson-${params.lessonId}`) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "lms", "courses") });
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "lms", "certificates") });
+      addToast({ title: "Lesson marked complete", variant: "success" });
+    },
   });
 
   if (!canAccess) return <ModuleAccessGuard moduleKey="lms">{null}</ModuleAccessGuard>;
@@ -520,9 +607,21 @@ export function LmsLessonPlayerView() {
               </div>
             </div>
             <CardContent className="flex flex-wrap items-center justify-between gap-2 p-4 text-xs">
-              <Button variant="outline" size="sm" onClick={() => setShowTranscript((s) => !s)}>
-                {showTranscript ? "Hide Captions & Transcript" : "Show Captions & Transcript"}
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button variant="outline" size="sm" onClick={() => setShowTranscript((s) => !s)}>
+                  {showTranscript ? "Hide Captions & Transcript" : "Show Captions & Transcript"}
+                </Button>
+                <Button
+                  size="sm"
+                  variant={lesson.completed ? "outline" : "primary"}
+                  disabled={Boolean(lesson.completed)}
+                  loading={completeMutation.isPending}
+                  onClick={() => completeMutation.mutate()}
+                >
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  {lesson.completed ? "Completed" : "Mark Complete"}
+                </Button>
+              </div>
               {nextLesson && (
                 <Button asChild size="sm">
                   <Link href={tenantPath(organization.slug, `/lms/lessons/${nextLesson.id}`)}>
@@ -618,6 +717,18 @@ export function LmsAssessmentsView({ mode }: { mode: "quizzes" | "assignments" |
       setConfirmSubmit(false);
       setActiveQuiz(null);
       addToast({ title: "Assessment submitted & scored", variant: "success" });
+    },
+  });
+
+  const submitAssignmentMutation = useMutation({
+    mutationFn: (id: string) =>
+      apiClient.post(`/api/v1/organizations/${organization.id}/lms/assessments/${id}`, {
+        submissionFile: uploadFile,
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "lms", "assessments") });
+      setUploadFile(null);
+      addToast({ title: "Assignment submitted", variant: "success" });
     },
   });
 
@@ -738,7 +849,18 @@ export function LmsAssessmentsView({ mode }: { mode: "quizzes" | "assignments" |
                   <Button size="sm" onClick={() => setActiveQuiz(a)}>Start Quiz</Button>
                 )}
                 {a.kind === "assignment" && !canGrade && (
-                  <FileUploader label="Upload Assignment Submission" value={uploadFile} onChange={setUploadFile} />
+                  <div className="space-y-2">
+                    <FileUploader label="Upload Assignment Submission" value={uploadFile} onChange={setUploadFile} />
+                    {uploadFile && a.status !== "graded" && (
+                      <Button
+                        size="sm"
+                        loading={submitAssignmentMutation.isPending}
+                        onClick={() => submitAssignmentMutation.mutate(a.id)}
+                      >
+                        Submit Assignment
+                      </Button>
+                    )}
+                  </div>
                 )}
                 {canGrade && a.status === "submitted" && (
                   <Button size="sm" variant="outline" onClick={() => submitQuizMutation.mutate(a.id)}>
@@ -767,23 +889,129 @@ export function LmsAssessmentsView({ mode }: { mode: "quizzes" | "assignments" |
 }
 
 export function LmsAdminDirectoryView({ kind }: { kind: "batches" | "students" | "trainers" | "reports" }) {
-  const { organization } = useWorkspace();
+  const { organization, membership } = useWorkspace();
+  const queryClient = useQueryClient();
+  const { addToast } = useUiStore();
   const canAccess = useCanAccessModule("lms");
+  const canManage = hasPermission(membership, "lms.course.manage");
+
+  const [batchOpen, setBatchOpen] = React.useState(false);
+  const [batchName, setBatchName] = React.useState("");
+  const [batchCourseId, setBatchCourseId] = React.useState("");
+  const [startDate, setStartDate] = React.useState("2027-02-01");
+  const [endDate, setEndDate] = React.useState("2027-03-15");
+
+  const endpoint =
+    kind === "students"
+      ? `/api/v1/organizations/${organization.id}/lms/students`
+      : kind === "trainers"
+      ? `/api/v1/organizations/${organization.id}/lms/trainers`
+      : kind === "reports"
+      ? `/api/v1/organizations/${organization.id}/lms/reports`
+      : `/api/v1/organizations/${organization.id}/lms/batches`;
+
   const { data, isLoading, error, refetch } = useQuery({
-    queryKey: queryKeys.org.moduleData(organization.id, "lms", "batches"),
-    queryFn: () => apiClient.get<{ items: LmsBatchRecord[] }>(`/api/v1/organizations/${organization.id}/lms/batches`),
+    queryKey: queryKeys.org.moduleData(organization.id, "lms", kind),
+    queryFn: () => apiClient.get<any>(endpoint),
     enabled: canAccess,
   });
+
+  const coursesQuery = useQuery({
+    queryKey: queryKeys.org.moduleData(organization.id, "lms", "courses"),
+    queryFn: () => apiClient.get<{ items: LmsCourseRecord[] }>(`/api/v1/organizations/${organization.id}/lms/courses`),
+    enabled: canAccess && kind === "batches" && canManage,
+  });
+
+  const createBatchMutation = useMutation({
+    mutationFn: () =>
+      apiClient.post(`/api/v1/organizations/${organization.id}/lms/batches`, {
+        name: batchName,
+        courseId: batchCourseId || coursesQuery.data?.items[0]?.id,
+        startDate,
+        endDate,
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "lms", "batches") });
+      setBatchOpen(false);
+      setBatchName("");
+      addToast({ title: "Batch created", variant: "success" });
+    },
+  });
+
   if (!canAccess) return <ModuleAccessGuard moduleKey="lms">{null}</ModuleAccessGuard>;
   if (isLoading) return <LoadingSkeleton variant="table" />;
   if (error || !data) return <ErrorState error={error} onRetry={() => refetch()} />;
 
+  if (kind === "reports") {
+    return (
+      <ModuleAccessGuard moduleKey="lms">
+        <ModuleNavigation moduleKey="lms" />
+        <PageHeader title="LMS · Reports" description="Tenant-wide enrollment, completion, and review metrics." />
+        <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard label="Total Enrollments" value={data.totalEnrollments ?? 0} icon={Users} />
+          <StatCard label="Published Courses" value={data.publishedCourses ?? 0} hint={`${data.pendingApprovals ?? 0} pending approval`} icon={BookOpen} />
+          <StatCard label="Active Batches" value={data.activeBatches ?? 0} icon={Layers} />
+          <StatCard label="Avg Completion Rate" value={`${data.avgCompletionRate ?? 0}%`} icon={CheckCircle2} />
+        </div>
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {(data.courseBreakdown ?? []).map((c: any) => (
+            <Card key={c.id}>
+              <CardContent className="p-5 space-y-2 text-xs">
+                <p className="text-sm font-semibold text-foreground">{c.title}</p>
+                <p className="text-muted-foreground tabular-nums">{c.enrolledStudents} enrolled · {c.completionRate}% completion</p>
+                <ProgressBar value={c.completionRate ?? 0} />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </ModuleAccessGuard>
+    );
+  }
+
+  if (kind === "students" || kind === "trainers") {
+    const items = data.items ?? [];
+    return (
+      <ModuleAccessGuard moduleKey="lms">
+        <ModuleNavigation moduleKey="lms" />
+        <PageHeader title={`LMS · ${kind.charAt(0).toUpperCase() + kind.slice(1)}`} description="Directory of active learners and instructors." />
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {items.map((person: any) => (
+            <Card key={person.id}>
+              <CardContent className="p-5 space-y-2 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-semibold text-foreground">{person.name}</span>
+                  <StatusBadge status={person.status} />
+                </div>
+                <p className="text-muted-foreground">{person.email}</p>
+                <p className="text-muted-foreground">
+                  {person.department || "General"} ·{" "}
+                  {kind === "students" ? `${person.enrolledCourses} enrolled courses` : `${person.assignedCourses} assigned courses`}
+                </p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </ModuleAccessGuard>
+    );
+  }
+
   return (
     <ModuleAccessGuard moduleKey="lms">
       <ModuleNavigation moduleKey="lms" />
-      <PageHeader title={`LMS · ${kind.charAt(0).toUpperCase() + kind.slice(1)}`} description="Cohort schedules, enrollments, and trainer assignments." />
+      <PageHeader
+        title="LMS · Batches"
+        description="Cohort schedules, enrollments, and trainer assignments."
+        actions={
+          canManage ? (
+            <Button size="sm" onClick={() => setBatchOpen(true)}>
+              <Plus className="h-3.5 w-3.5" />
+              New Batch
+            </Button>
+          ) : null
+        }
+      />
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {data.items.map((b) => (
+        {(data.items as LmsBatchRecord[]).map((b) => (
           <Card key={b.id}>
             <CardContent className="p-5 space-y-2 text-xs">
               <div className="flex items-center justify-between">
@@ -796,6 +1024,36 @@ export function LmsAdminDirectoryView({ kind }: { kind: "batches" | "students" |
           </Card>
         ))}
       </div>
+
+      <DrawerForm
+        open={batchOpen}
+        onOpenChange={setBatchOpen}
+        title="Create batch"
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setBatchOpen(false)}>Cancel</Button>
+            <Button disabled={!batchName.trim()} loading={createBatchMutation.isPending} onClick={() => createBatchMutation.mutate()}>Create Batch</Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <div className="space-y-1.5"><Label>Batch Name</Label><Input value={batchName} onChange={(e) => setBatchName(e.target.value)} /></div>
+          <div className="space-y-1.5">
+            <Label>Course</Label>
+            <select
+              className="w-full rounded-[var(--radius-sm)] border border-border bg-surface px-3 py-2 text-xs"
+              value={batchCourseId || coursesQuery.data?.items[0]?.id || ""}
+              onChange={(e) => setBatchCourseId(e.target.value)}
+            >
+              {(coursesQuery.data?.items ?? []).map((c) => (
+                <option key={c.id} value={c.id}>{c.title}</option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-1.5"><Label>Start Date</Label><Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} /></div>
+          <div className="space-y-1.5"><Label>End Date</Label><Input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} /></div>
+        </div>
+      </DrawerForm>
     </ModuleAccessGuard>
   );
 }

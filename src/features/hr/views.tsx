@@ -162,9 +162,13 @@ export function EmployeesDirectoryView() {
       apiClient.post(`/api/v1/organizations/${organization.id}/hr/employees`, values),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "hr", "employees") });
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "hr", "summary") });
       setDrawerOpen(false);
       form.reset();
       addToast({ title: "Employee record added", variant: "success" });
+    },
+    onError: (err: Error) => {
+      addToast({ title: "Could not add employee", description: err.message, variant: "danger" });
     },
   });
 
@@ -531,9 +535,13 @@ export function HRAttendanceView() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "hr", "attendance") });
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "hr", "summary") });
       setCorrecting(null);
       setNote("");
       addToast({ title: "Attendance correction saved", variant: "success" });
+    },
+    onError: (err: Error) => {
+      addToast({ title: "Could not save correction", description: err.message, variant: "danger" });
     },
   });
 
@@ -560,7 +568,15 @@ export function HRAttendanceView() {
       header: "Action",
       cell: ({ row }) =>
         row.original.status === "missing_punch" || row.original.status === "late" ? (
-          <Button variant="outline" size="sm" onClick={() => setCorrecting(row.original)}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setClockIn(row.original.clockIn ?? "09:00");
+              setClockOut(row.original.clockOut ?? "17:30");
+              setCorrecting(row.original);
+            }}
+          >
             Correct Punch
           </Button>
         ) : (
@@ -644,9 +660,13 @@ export function HRLeavesView() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "hr", "leaves") });
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "hr", "summary") });
       setDrawerOpen(false);
       setReason("");
       addToast({ title: "Leave request submitted", variant: "success" });
+    },
+    onError: (err: Error) => {
+      addToast({ title: "Could not submit leave request", description: err.message, variant: "danger" });
     },
   });
 
@@ -658,7 +678,11 @@ export function HRLeavesView() {
       }),
     onSuccess: (_, vars) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "hr", "leaves") });
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "hr", "summary") });
       addToast({ title: `Leave request ${vars.status}`, variant: vars.status === "approved" ? "success" : "warning" });
+    },
+    onError: (err: Error) => {
+      addToast({ title: "Could not update leave request", description: err.message, variant: "danger" });
     },
   });
 

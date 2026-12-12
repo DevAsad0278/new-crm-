@@ -1,5 +1,11 @@
 import { Module } from '@nestjs/common';
+import { BillingModule } from '../billing/billing.module';
+import { PlatformController } from './platform.controller';
+import { PlatformService } from './platform.service';
 
-/** TODO: owned by the Platform worker. Replace this stub with controllers/providers. */
-@Module({})
+@Module({
+  imports: [BillingModule],
+  controllers: [PlatformController],
+  providers: [PlatformService],
+})
 export class PlatformModule {}

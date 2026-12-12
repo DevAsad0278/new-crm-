@@ -1,5 +1,10 @@
 import { Module } from '@nestjs/common';
+import { StaffTasksController } from './staff-tasks.controller';
+import { StaffTasksService } from './staff-tasks.service';
 
-/** TODO: owned by the StaffTasks worker. Replace this stub with controllers/providers. */
-@Module({})
+@Module({
+  controllers: [StaffTasksController],
+  providers: [StaffTasksService],
+  exports: [StaffTasksService],
+})
 export class StaffTasksModule {}

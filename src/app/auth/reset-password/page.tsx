@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -21,7 +22,9 @@ const schema = z
     path: ["confirmPassword"],
   });
 
-export default function ResetPasswordPage() {
+function ResetPasswordContent() {
+  const searchParams = useSearchParams();
+  const token = searchParams.get("token") ?? "";
   const [done, setDone] = React.useState(false);
   const [expiredError, setExpiredError] = React.useState<string | null>(null);
   const {
@@ -40,8 +43,12 @@ export default function ResetPasswordPage() {
 
   const onSubmit = async (values: z.infer<typeof schema>) => {
     setExpiredError(null);
+    if (!token) {
+      setExpiredError("Missing password reset token. Request a new reset link.");
+      return;
+    }
     try {
-      await apiClient.post("/api/v1/auth/reset-password", { token: "valid-demo", password: values.password });
+      await apiClient.post("/api/v1/auth/reset-password", { token, password: values.password });
       setDone(true);
     } catch (err) {
       if (err instanceof ApiClientError) setExpiredError(err.message);
@@ -96,5 +103,13 @@ export default function ResetPasswordPage() {
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+export default function ResetPasswordPage() {
+  return (
+    <React.Suspense fallback={null}>
+      <ResetPasswordContent />
+    </React.Suspense>
   );
 }

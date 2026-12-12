@@ -1,5 +1,10 @@
 import { Module } from '@nestjs/common';
+import { ReceptionController } from './reception.controller';
+import { ReceptionService } from './reception.service';
 
-/** TODO: owned by the Reception worker. Replace this stub with controllers/providers. */
-@Module({})
+@Module({
+  controllers: [ReceptionController],
+  providers: [ReceptionService],
+  exports: [ReceptionService],
+})
 export class ReceptionModule {}

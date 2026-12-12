@@ -1,0 +1,112 @@
+model CrmLead {
+  id             String                 @id @default(cuid())
+  organizationId String
+  name           String
+  company        String
+  email          String
+  phone          String                 @default("")
+  source         String                 @default("Inbound Web")
+  ownerName      String
+  stage          String                 @default("new")
+  priority       String                 @default("medium")
+  estimatedValue Float                  @default(0)
+  currency       String                 @default("USD")
+  lastActivityAt DateTime               @default(now())
+  nextFollowUpAt DateTime?
+  notes          CrmLeadNote[]
+  stageHistory   CrmLeadStageHistory[]
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @updatedAt
+
+  @@index([organizationId])
+  @@index([organizationId, stage])
+}
+
+model CrmLeadNote {
+  id             String   @id @default(cuid())
+  organizationId String
+  leadId         String
+  lead           CrmLead  @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  authorName     String
+  body           String
+  createdAt      DateTime @default(now())
+
+  @@index([organizationId])
+  @@index([leadId])
+}
+
+model CrmLeadStageHistory {
+  id             String   @id @default(cuid())
+  organizationId String
+  leadId         String
+  lead           CrmLead  @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  stage          String
+  changedBy      String
+  changedAt      DateTime @default(now())
+
+  @@index([organizationId])
+  @@index([leadId])
+}
+
+model CrmContact {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  role           String   @default("")
+  company        String
+  email          String
+  phone          String   @default("")
+  ownerName      String
+  status         String   @default("active")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([organizationId])
+}
+
+model CrmCompany {
+  id                 String   @id @default(cuid())
+  organizationId     String
+  name               String
+  industry           String   @default("")
+  website            String   @default("")
+  accountOwner       String
+  openDeals          Int      @default(0)
+  totalPipelineValue Float    @default(0)
+  currency           String   @default("USD")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([organizationId])
+}
+
+model CrmActivity {
+  id             String   @id @default(cuid())
+  organizationId String
+  type           String
+  subject        String
+  leadId         String?
+  leadName       String   @default("")
+  ownerName      String
+  dueAt          DateTime
+  status         String   @default("upcoming")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([organizationId])
+  @@index([organizationId, type])
+}
+
+model CrmAutomationRule {
+  id             String   @id @default(cuid())
+  organizationId String
+  key            String
+  name           String
+  description    String
+  enabled        Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([organizationId, key])
+  @@index([organizationId])
+}

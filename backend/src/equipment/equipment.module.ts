@@ -1,5 +1,10 @@
 import { Module } from '@nestjs/common';
+import { EquipmentController } from './equipment.controller';
+import { EquipmentService } from './equipment.service';
 
-/** TODO: owned by the Equipment worker. Replace this stub with controllers/providers. */
-@Module({})
+@Module({
+  controllers: [EquipmentController],
+  providers: [EquipmentService],
+  exports: [EquipmentService],
+})
 export class EquipmentModule {}

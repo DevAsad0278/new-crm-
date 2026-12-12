@@ -23,6 +23,20 @@ import { Input, Label, SelectNative } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/overlays";
 import type { AssetRecord, MaintenanceRecord } from "@/types/equipment-finance";
 
+interface AssignmentHistoryRecord {
+  id: string;
+  assetId: string;
+  assetTag?: string;
+  assetName?: string;
+  assigneeName: string;
+  handoverConfirmed: boolean;
+  assignedAt: string;
+  returnDueAt?: string;
+  returnedAt?: string;
+  returnCondition?: string;
+  status: string;
+}
+
 export function EquipmentDashboardView() {
   const { organization } = useWorkspace();
   const canAccess = useCanAccessModule("equipment");
@@ -171,6 +185,7 @@ export function EquipmentAssetsView() {
               <option value="Monitor">Monitor</option>
               <option value="Audio/Video">Audio/Video</option>
               <option value="Mobile Device">Mobile Device</option>
+              <option value="Network">Network</option>
             </SelectNative>
           </div>
           <div className="space-y-1.5"><Label>Location</Label><Input value={location} onChange={(e) => setLocation(e.target.value)} /></div>
@@ -187,25 +202,53 @@ export function EquipmentAssetDetailView() {
   const { addToast } = useUiStore();
   const canManage = hasPermission(membership, "equipment.asset.manage");
   const [retireOpen, setRetireOpen] = React.useState(false);
+  const [assignOpen, setAssignOpen] = React.useState(false);
+  const [assigneeName, setAssigneeName] = React.useState("");
+  const [maintOpen, setMaintOpen] = React.useState(false);
+  const [issue, setIssue] = React.useState("");
+  const [vendor, setVendor] = React.useState("");
+  const [scheduledDate, setScheduledDate] = React.useState("2026-12-20");
 
   const canAccess = useCanAccessModule("equipment");
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: queryKeys.org.moduleData(organization.id, "equipment", `asset-${params.assetId}`),
     queryFn: () =>
-      apiClient.get<{ asset: AssetRecord; maintenance: MaintenanceRecord[] }>(
+      apiClient.get<{ asset: AssetRecord; maintenance: MaintenanceRecord[]; assignments?: AssignmentHistoryRecord[] }>(
         `/api/v1/organizations/${organization.id}/equipment/assets/${params.assetId}`
       ),
     enabled: canAccess,
   });
 
   const mutateAsset = useMutation({
-    mutationFn: (payload: { status: AssetRecord["status"]; assigneeName?: string; handoverConfirmed?: boolean }) =>
+    mutationFn: (payload: { status: AssetRecord["status"]; assigneeName?: string; handoverConfirmed?: boolean; retiredReason?: string }) =>
       apiClient.patch(`/api/v1/organizations/${organization.id}/equipment/assets/${params.assetId}`, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "equipment", `asset-${params.assetId}`) });
       queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "equipment", "assets") });
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "equipment", "assignments") });
       setRetireOpen(false);
+      setAssignOpen(false);
+      setAssigneeName("");
       addToast({ title: "Asset status updated", variant: "success" });
+    },
+  });
+
+  const maintMutation = useMutation({
+    mutationFn: () =>
+      apiClient.post(`/api/v1/organizations/${organization.id}/equipment/maintenance`, {
+        assetId: params.assetId,
+        issue,
+        vendor,
+        scheduledDate,
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "equipment", `asset-${params.assetId}`) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "equipment", "maintenance") });
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "equipment", "assets") });
+      setMaintOpen(false);
+      setIssue("");
+      setVendor("");
+      addToast({ title: "Maintenance scheduled", variant: "success" });
     },
   });
 
@@ -213,7 +256,7 @@ export function EquipmentAssetDetailView() {
   if (isLoading) return <LoadingSkeleton variant="detail" />;
   if (error || !data) return <ErrorState error={error} onRetry={() => refetch()} />;
 
-  const { asset, maintenance } = data;
+  const { asset, maintenance, assignments = [] } = data;
 
   return (
     <ModuleAccessGuard moduleKey="equipment">
@@ -226,13 +269,18 @@ export function EquipmentAssetDetailView() {
           canManage ? (
             <div className="flex flex-wrap gap-2">
               {asset.status === "available" && (
-                <Button size="sm" onClick={() => mutateAsset.mutate({ status: "assigned", assigneeName: "Lina Ahmed", handoverConfirmed: true })}>
+                <Button size="sm" onClick={() => setAssignOpen(true)}>
                   Assign & Confirm Handover
                 </Button>
               )}
               {asset.status === "assigned" && (
                 <Button size="sm" variant="outline" onClick={() => mutateAsset.mutate({ status: "available", assigneeName: "" })}>
                   Confirm Return Condition
+                </Button>
+              )}
+              {asset.status !== "retired" && (
+                <Button size="sm" variant="outline" onClick={() => setMaintOpen(true)}>
+                  Schedule Maintenance
                 </Button>
               )}
               {asset.status !== "retired" && (
@@ -248,6 +296,7 @@ export function EquipmentAssetDetailView() {
       <Tabs defaultValue="overview">
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="assignments">Assignments ({assignments.length})</TabsTrigger>
           <TabsTrigger value="maintenance">Maintenance ({maintenance.length})</TabsTrigger>
           <TabsTrigger value="warranty">Warranty</TabsTrigger>
         </TabsList>
@@ -262,6 +311,28 @@ export function EquipmentAssetDetailView() {
               { label: "Handover Confirmed", value: asset.handoverConfirmed ? "Yes" : "Pending" },
             ]}
           />
+        </TabsContent>
+        <TabsContent value="assignments">
+          <Card>
+            <CardContent className="divide-y divide-border p-5 text-xs">
+              {assignments.length === 0 ? (
+                <p className="text-muted-foreground">No assignment history for this asset.</p>
+              ) : (
+                assignments.map((asg) => (
+                  <div key={asg.id} className="flex items-center justify-between py-2.5">
+                    <div>
+                      <p className="font-semibold">{asg.assigneeName}</p>
+                      <p className="text-muted-foreground">
+                        Assigned {formatDate(asg.assignedAt)}
+                        {asg.returnedAt ? ` · Returned ${formatDate(asg.returnedAt)}` : ""}
+                      </p>
+                    </div>
+                    <StatusBadge status={asg.status} />
+                  </div>
+                ))
+              )}
+            </CardContent>
+          </Card>
         </TabsContent>
         <TabsContent value="maintenance">
           <Card>
@@ -301,8 +372,53 @@ export function EquipmentAssetDetailView() {
         confirmLabel="Retire Asset"
         destructive
         requireReason
-        onConfirm={() => mutateAsset.mutate({ status: "retired", assigneeName: "" })}
+        onConfirm={(reason) => mutateAsset.mutate({ status: "retired", assigneeName: "", retiredReason: reason })}
       />
+
+      <DrawerForm
+        open={assignOpen}
+        onOpenChange={setAssignOpen}
+        title={`Assign ${asset.assetTag}`}
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setAssignOpen(false)}>Cancel</Button>
+            <Button
+              disabled={!assigneeName.trim()}
+              loading={mutateAsset.isPending}
+              onClick={() => mutateAsset.mutate({ status: "assigned", assigneeName: assigneeName.trim(), handoverConfirmed: true })}
+            >
+              Assign & Confirm
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <Label>Assignee Name</Label>
+            <Input value={assigneeName} onChange={(e) => setAssigneeName(e.target.value)} placeholder="Lina Ahmed" />
+          </div>
+        </div>
+      </DrawerForm>
+
+      <DrawerForm
+        open={maintOpen}
+        onOpenChange={setMaintOpen}
+        title={`Schedule maintenance for ${asset.assetTag}`}
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setMaintOpen(false)}>Cancel</Button>
+            <Button disabled={!issue.trim() || !vendor.trim()} loading={maintMutation.isPending} onClick={() => maintMutation.mutate()}>
+              Schedule
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <div className="space-y-1.5"><Label>Issue / Service</Label><Input value={issue} onChange={(e) => setIssue(e.target.value)} placeholder="Battery replacement" /></div>
+          <div className="space-y-1.5"><Label>Vendor</Label><Input value={vendor} onChange={(e) => setVendor(e.target.value)} placeholder="AppleCare" /></div>
+          <div className="space-y-1.5"><Label>Scheduled Date</Label><Input type="date" value={scheduledDate} onChange={(e) => setScheduledDate(e.target.value)} /></div>
+        </div>
+      </DrawerForm>
     </ModuleAccessGuard>
   );
 }
@@ -312,23 +428,38 @@ interface EquipmentSecondaryItem {
   name?: string;
   assetName?: string;
   assetTag?: string;
-  status: string;
+  status?: string;
   issue?: string;
+  description?: string;
   assigneeName?: string;
   location?: string;
 }
 
 export function EquipmentSecondaryView({ kind }: { kind: "assignments" | "returns" | "maintenance" | "categories" | "reports" }) {
-  const { organization } = useWorkspace();
+  const { organization, membership } = useWorkspace();
+  const queryClient = useQueryClient();
+  const { addToast } = useUiStore();
+  const canManage = hasPermission(membership, "equipment.asset.manage");
   const canAccess = useCanAccessModule("equipment");
   const { data, isLoading, error, refetch } = useQuery({
-    queryKey: queryKeys.org.moduleData(organization.id, "equipment", kind === "maintenance" ? "maintenance" : "assets"),
+    queryKey: queryKeys.org.moduleData(organization.id, "equipment", kind),
     queryFn: () =>
       apiClient.get<{ items: EquipmentSecondaryItem[] }>(
-        `/api/v1/organizations/${organization.id}/equipment/${kind === "maintenance" ? "maintenance" : "assets"}`
+        `/api/v1/organizations/${organization.id}/equipment/${kind}`
       ),
     enabled: canAccess,
   });
+
+  const completeMaint = useMutation({
+    mutationFn: (id: string) =>
+      apiClient.patch(`/api/v1/organizations/${organization.id}/equipment/maintenance/${id}`, { status: "completed" }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "equipment", "maintenance") });
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "equipment", "assets") });
+      addToast({ title: "Maintenance completed", variant: "success" });
+    },
+  });
+
   if (!canAccess) return <ModuleAccessGuard moduleKey="equipment">{null}</ModuleAccessGuard>;
   if (isLoading) return <LoadingSkeleton variant="table" />;
   if (error || !data) return <ErrorState error={error} onRetry={() => refetch()} />;
@@ -340,13 +471,20 @@ export function EquipmentSecondaryView({ kind }: { kind: "assignments" | "return
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {data.items.map((item) => (
           <Card key={item.id}>
-            <CardContent className="p-5 space-y-1.5 text-xs">
+            <CardContent className="p-5 space-y-2 text-xs">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-sm">{item.name ?? item.assetName}</span>
-                <StatusBadge status={item.status} />
+                {item.status && <StatusBadge status={item.status} />}
               </div>
-              <p className="font-mono text-muted-foreground">{item.assetTag}</p>
-              <p className="text-muted-foreground">{item.issue ?? (item.assigneeName ? `Assigned: ${item.assigneeName}` : item.location)}</p>
+              {item.assetTag && <p className="font-mono text-muted-foreground">{item.assetTag}</p>}
+              <p className="text-muted-foreground">
+                {item.issue ?? item.description ?? (item.assigneeName ? `Assigned: ${item.assigneeName}` : item.location)}
+              </p>
+              {kind === "maintenance" && canManage && item.status !== "completed" && (
+                <Button size="sm" variant="outline" loading={completeMaint.isPending} onClick={() => completeMaint.mutate(item.id)}>
+                  Mark Completed
+                </Button>
+              )}
             </CardContent>
           </Card>
         ))}

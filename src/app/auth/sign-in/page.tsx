@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -26,6 +26,15 @@ const signInSchema = z.object({
 
 type SignInValues = z.infer<typeof signInSchema>;
 
+const SEEDED_DEMO_HINTS = [
+  { name: "Alex Morgan", email: "alex.morgan@example.com", role: "Owner (Northstar, Vertex, Meridian)" },
+  { name: "Elena Vance", email: "elena.vance@example.com", role: "Platform Super Admin" },
+  { name: "Sara Khan", email: "sara.khan@example.com", role: "LMS Trainer (Northstar)" },
+  { name: "Daniel Brooks", email: "daniel.brooks@example.com", role: "HR & Payroll (Vertex)" },
+  { name: "Noah Williams", email: "noah.williams@example.com", role: "CRM Sales (Meridian)" },
+  { name: "Morgan Ellis", email: "morgan.ellis@example.com", role: "Staff Tasks Manager (Meridian)" },
+];
+
 export default function SignInPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -44,17 +53,8 @@ export default function SignInPage() {
     defaultValues: { email: "", password: "", rememberMe: true },
   });
 
-  const { data: demoAccounts } = useQuery({
-    queryKey: ["demo-accounts"],
-    queryFn: () =>
-      apiClient.get<{
-        accounts: (SessionUser & { demoCategory: string })[];
-      }>("/api/v1/auth/demo-accounts"),
-    enabled: demo,
-  });
-
   const signInMutation = useMutation({
-    mutationFn: (payload: { email?: string; password?: string; demoUserId?: string }) =>
+    mutationFn: (payload: { email: string; password: string }) =>
       apiClient.post<{ user: SessionUser }>("/api/v1/auth/sign-in", payload),
     onSuccess: (res) => {
       setServerError(null);
@@ -195,28 +195,25 @@ export default function SignInPage() {
                   </div>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Select any persona to test multi-tenant isolation, entitlement gating, and role-adaptive dashboards across Northstar Learning Group, Vertex Digital Studio, and Meridian Trade Partners.
+                  Seeded demo accounts all share password <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-[11px] text-foreground">Password123!</code>. Click any persona to sign in.
                 </p>
 
                 <div className="grid gap-2.5 sm:grid-cols-2">
-                  {demoAccounts?.accounts.map((acc) => (
+                  {SEEDED_DEMO_HINTS.map((acc) => (
                     <button
-                      key={acc.id}
+                      key={acc.email}
                       type="button"
                       disabled={signInMutation.isPending}
-                      onClick={() => signInMutation.mutate({ demoUserId: acc.id })}
+                      onClick={() => {
+                        setValue("email", acc.email);
+                        setValue("password", "Password123!");
+                        signInMutation.mutate({ email: acc.email, password: "Password123!" });
+                      }}
                       className="flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-border bg-surface-subtle p-3 text-left transition-colors hover:border-primary hover:bg-primary-soft/20 cursor-pointer"
                     >
                       <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <span className="truncate text-xs font-semibold text-foreground">{acc.name}</span>
-                          {acc.isPlatformAdmin && (
-                            <Badge variant="neutral" className="text-[10px] px-1.5 py-0">
-                              Platform
-                            </Badge>
-                          )}
-                        </div>
-                        <p className="truncate text-[11px] font-medium text-primary">{acc.demoCategory}</p>
+                        <span className="block truncate text-xs font-semibold text-foreground">{acc.name}</span>
+                        <p className="truncate text-[11px] font-medium text-primary">{acc.role}</p>
                         <p className="truncate text-[11px] text-muted-foreground">{acc.email}</p>
                       </div>
                       <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />

@@ -1,5 +1,10 @@
 import { Module } from '@nestjs/common';
+import { HrController } from './hr.controller';
+import { HrService } from './hr.service';
 
-/** TODO: owned by the Hr worker. Replace this stub with controllers/providers. */
-@Module({})
+@Module({
+  controllers: [HrController],
+  providers: [HrService],
+  exports: [HrService],
+})
 export class HrModule {}

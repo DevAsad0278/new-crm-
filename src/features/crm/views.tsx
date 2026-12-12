@@ -508,27 +508,107 @@ interface CrmSecondaryItem {
   currency?: string;
 }
 
+interface CrmAutomationRule {
+  id: string;
+  key: string;
+  name: string;
+  description: string;
+  enabled: boolean;
+}
+
+interface CrmReportsResponse {
+  currency: string;
+  totalLeads: number;
+  openLeads: number;
+  wonLeads: number;
+  lostLeads: number;
+  totalPipelineValue: number;
+  wonValue: number;
+  conversionRate: number;
+  byStage: { stage: string; count: number; value: number }[];
+  bySource: { source: string; count: number; value: number }[];
+}
+
 export function CrmSecondaryView({ kind }: { kind: "contacts" | "companies" | "tasks" | "activities" | "reports" | "automation" }) {
-  const { organization } = useWorkspace();
+  const { organization, membership } = useWorkspace();
+  const queryClient = useQueryClient();
   const { addToast } = useUiStore();
+  const canCreate = hasPermission(membership, "crm.lead.create");
+  const canAssign = hasPermission(membership, "crm.lead.assign");
+  const [drawerOpen, setDrawerOpen] = React.useState(false);
+  const [subject, setSubject] = React.useState("");
+  const [leadName, setLeadName] = React.useState("");
+
+  const canAccess = useCanAccessModule("crm");
+
+  const automationQuery = useQuery({
+    queryKey: queryKeys.org.moduleData(organization.id, "crm", "automation"),
+    queryFn: () =>
+      apiClient.get<{ items: CrmAutomationRule[] }>(
+        `/api/v1/organizations/${organization.id}/crm/automation`,
+      ),
+    enabled: canAccess && kind === "automation",
+  });
+
+  const toggleRuleMutation = useMutation({
+    mutationFn: ({ id, enabled }: { id: string; enabled: boolean }) =>
+      apiClient.patch(`/api/v1/organizations/${organization.id}/crm/automation/${id}`, { enabled }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "crm", "automation") });
+      addToast({ title: "Automation rule updated", variant: "success" });
+    },
+  });
+
+  const reportsQuery = useQuery({
+    queryKey: queryKeys.org.moduleData(organization.id, "crm", "reports"),
+    queryFn: () =>
+      apiClient.get<CrmReportsResponse>(`/api/v1/organizations/${organization.id}/crm/reports`),
+    enabled: canAccess && kind === "reports",
+  });
 
   const endpoint =
     kind === "contacts"
       ? "contacts"
       : kind === "companies"
         ? "companies"
-        : kind === "reports"
-          ? "leads"
+        : kind === "tasks"
+          ? "tasks"
           : "activities";
 
-  const canAccess = useCanAccessModule("crm");
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: queryKeys.org.moduleData(organization.id, "crm", kind),
     queryFn: () =>
       apiClient.get<{ items: CrmSecondaryItem[] }>(
-        `/api/v1/organizations/${organization.id}/crm/${endpoint}`
+        `/api/v1/organizations/${organization.id}/crm/${endpoint}`,
       ),
-    enabled: canAccess && kind !== "automation",
+    enabled: canAccess && kind !== "automation" && kind !== "reports",
+  });
+
+  const createActivityMutation = useMutation({
+    mutationFn: () =>
+      apiClient.post(`/api/v1/organizations/${organization.id}/crm/${kind === "tasks" ? "tasks" : "activities"}`, {
+        ...(kind === "tasks" ? {} : { type: "call" }),
+        subject,
+        leadName: leadName || undefined,
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "crm", kind) });
+      setDrawerOpen(false);
+      setSubject("");
+      setLeadName("");
+      addToast({ title: kind === "tasks" ? "Task created" : "Activity logged", variant: "success" });
+    },
+  });
+
+  const completeActivityMutation = useMutation({
+    mutationFn: (id: string) =>
+      apiClient.patch(`/api/v1/organizations/${organization.id}/crm/${kind === "tasks" ? "tasks" : "activities"}/${id}`, {
+        status: "completed",
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "crm", kind) });
+      addToast({ title: "Marked as completed", variant: "success" });
+    },
   });
 
   if (kind === "automation") {
@@ -537,25 +617,75 @@ export function CrmSecondaryView({ kind }: { kind: "contacts" | "companies" | "t
         <ModuleNavigation moduleKey="crm" />
         <PermissionGuard permission="crm.automation.manage" mode="page">
           <PageHeader title="CRM Automation Rules" description="Configure automated lead assignment and follow-up reminders." />
+          {automationQuery.isLoading ? (
+            <LoadingSkeleton variant="table" />
+          ) : automationQuery.error || !automationQuery.data ? (
+            <ErrorState error={automationQuery.error} onRetry={() => automationQuery.refetch()} />
+          ) : (
+            <Card>
+              <CardContent className="p-6 divide-y divide-border text-xs">
+                {automationQuery.data.items.map((rule) => (
+                  <div key={rule.id} className="flex items-center justify-between py-3 first:pt-0 last:pb-0">
+                    <div>
+                      <p className="font-semibold">{rule.name}</p>
+                      <p className="text-muted-foreground">{rule.description}</p>
+                    </div>
+                    <Switch
+                      checked={rule.enabled}
+                      disabled={toggleRuleMutation.isPending}
+                      onCheckedChange={(checked) => toggleRuleMutation.mutate({ id: rule.id, enabled: checked })}
+                    />
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          )}
+        </PermissionGuard>
+      </ModuleAccessGuard>
+    );
+  }
+
+  if (kind === "reports") {
+    if (!canAccess) return <ModuleAccessGuard moduleKey="crm">{null}</ModuleAccessGuard>;
+    if (reportsQuery.isLoading) return <LoadingSkeleton variant="dashboard" />;
+    if (reportsQuery.error || !reportsQuery.data) {
+      return <ErrorState error={reportsQuery.error} onRetry={() => reportsQuery.refetch()} />;
+    }
+    const r = reportsQuery.data;
+    return (
+      <ModuleAccessGuard moduleKey="crm">
+        <ModuleNavigation moduleKey="crm" />
+        <PageHeader title="CRM Reports" description={`Commercial pipeline & conversion analytics for ${organization.name}`} />
+        <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard label="Total Leads" value={r.totalLeads} hint={`${r.openLeads} open`} icon={Briefcase} />
+          <StatCard label="Open Pipeline" value={formatCurrency(r.totalPipelineValue, r.currency)} icon={DollarSign} />
+          <StatCard label="Closed Won Value" value={formatCurrency(r.wonValue, r.currency)} hint={`${r.wonLeads} deals won`} icon={TrendingUp} />
+          <StatCard label="Conversion Rate" value={`${r.conversionRate}%`} icon={CalendarClock} />
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
           <Card>
-            <CardContent className="p-6 space-y-4 text-xs">
-              <div className="flex items-center justify-between border-b border-border pb-3">
-                <div>
-                  <p className="font-semibold">Round-robin inbound lead routing</p>
-                  <p className="text-muted-foreground">Assigns new web inquiries to active sales managers.</p>
+            <CardHeader><CardTitle>Pipeline by Stage</CardTitle></CardHeader>
+            <CardContent className="divide-y divide-border text-xs">
+              {r.byStage.map((s) => (
+                <div key={s.stage} className="flex items-center justify-between py-2.5">
+                  <StatusBadge status={s.stage} />
+                  <span className="tabular-nums font-semibold">{s.count} leads · {formatCurrency(s.value, r.currency)}</span>
                 </div>
-                <Switch defaultChecked onCheckedChange={() => addToast({ title: "Automation rule updated", variant: "success" })} />
-              </div>
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="font-semibold">48-hour follow-up reminder</p>
-                  <p className="text-muted-foreground">Notifies lead owner if no activity is logged within 48 hours.</p>
-                </div>
-                <Switch defaultChecked onCheckedChange={() => addToast({ title: "Reminder policy saved", variant: "success" })} />
-              </div>
+              ))}
             </CardContent>
           </Card>
-        </PermissionGuard>
+          <Card>
+            <CardHeader><CardTitle>Leads by Source</CardTitle></CardHeader>
+            <CardContent className="divide-y divide-border text-xs">
+              {r.bySource.map((s) => (
+                <div key={s.source} className="flex items-center justify-between py-2.5">
+                  <span className="font-semibold">{s.source}</span>
+                  <span className="tabular-nums text-muted-foreground">{s.count} leads · {formatCurrency(s.value, r.currency)}</span>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </div>
       </ModuleAccessGuard>
     );
   }
@@ -564,10 +694,23 @@ export function CrmSecondaryView({ kind }: { kind: "contacts" | "companies" | "t
   if (isLoading) return <LoadingSkeleton variant="table" />;
   if (error || !data) return <ErrorState error={error} onRetry={() => refetch()} />;
 
+  const showActivityCreate = (kind === "tasks" || kind === "activities") && canCreate;
+
   return (
     <ModuleAccessGuard moduleKey="crm">
       <ModuleNavigation moduleKey="crm" />
-      <PageHeader title={`CRM ${kind.charAt(0).toUpperCase() + kind.slice(1)}`} description={`Scoped to ${organization.name}`} />
+      <PageHeader
+        title={`CRM ${kind.charAt(0).toUpperCase() + kind.slice(1)}`}
+        description={`Scoped to ${organization.name}`}
+        actions={
+          showActivityCreate ? (
+            <Button size="sm" onClick={() => setDrawerOpen(true)}>
+              <Plus className="h-3.5 w-3.5" />
+              {kind === "tasks" ? "New Task" : "Log Activity"}
+            </Button>
+          ) : null
+        }
+      />
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {data.items.map((item) => (
           <Card key={item.id}>
@@ -586,10 +729,49 @@ export function CrmSecondaryView({ kind }: { kind: "contacts" | "companies" | "t
                   {formatCurrency(item.totalPipelineValue, item.currency)} ({item.openDeals} open deals)
                 </p>
               )}
+              {(kind === "tasks" || kind === "activities") && canAssign && item.status !== "completed" && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={completeActivityMutation.isPending}
+                  onClick={() => completeActivityMutation.mutate(item.id)}
+                >
+                  Mark Completed
+                </Button>
+              )}
             </CardContent>
           </Card>
         ))}
       </div>
+
+      <DrawerForm
+        open={drawerOpen}
+        onOpenChange={setDrawerOpen}
+        title={kind === "tasks" ? "New CRM Task" : "Log CRM Activity"}
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setDrawerOpen(false)}>Cancel</Button>
+            <Button
+              disabled={!subject.trim()}
+              loading={createActivityMutation.isPending}
+              onClick={() => createActivityMutation.mutate()}
+            >
+              Save
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <Label>Subject</Label>
+            <Input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Follow up on proposal" />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Lead Name (optional)</Label>
+            <Input value={leadName} onChange={(e) => setLeadName(e.target.value)} placeholder="Claire Ashworth" />
+          </div>
+        </div>
+      </DrawerForm>
     </ModuleAccessGuard>
   );
 }

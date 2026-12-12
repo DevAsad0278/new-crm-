@@ -1,5 +1,10 @@
 import { Module } from '@nestjs/common';
+import { FinanceController } from './finance.controller';
+import { FinanceService } from './finance.service';
 
-/** TODO: owned by the Finance worker. Replace this stub with controllers/providers. */
-@Module({})
+@Module({
+  controllers: [FinanceController],
+  providers: [FinanceService],
+  exports: [FinanceService],
+})
 export class FinanceModule {}

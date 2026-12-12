@@ -1,0 +1,95 @@
+// ===== Payroll Module =====
+
+model PayrollSalaryStructure {
+  id                String   @id @default(cuid())
+  organizationId    String
+  name              String
+  grade             String
+  baseMonthly       Float
+  allowancesMonthly Float    @default(0)
+  currency          String   @default("USD")
+  assignedCount     Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([organizationId])
+}
+
+model PayrollRun {
+  id              String   @id @default(cuid())
+  organizationId  String
+  periodLabel     String
+  payDate         DateTime
+  status          String   @default("draft") // draft | review | approved | processing | paid
+  employeeCount   Int      @default(0)
+  exceptionsCount Int      @default(0)
+  grossTotal      Float    @default(0)
+  deductionsTotal Float    @default(0)
+  netTotal        Float    @default(0)
+  currency        String   @default("USD")
+  submittedBy     String?
+  approvedBy      String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  items    PayrollRunItem[]
+  payslips PayrollPayslip[]
+
+  @@index([organizationId])
+}
+
+model PayrollRunItem {
+  id           String  @id @default(cuid())
+  runId        String
+  employeeId   String
+  employeeCode String
+  employeeName String
+  department   String
+  grossPay     Float
+  deductions   Float
+  netPay       Float
+  exception    String?
+
+  run PayrollRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@index([runId])
+  @@index([employeeId])
+}
+
+model PayrollPayslip {
+  id                String   @id @default(cuid())
+  organizationId    String
+  runId             String
+  employeeId        String
+  employeeName      String
+  periodLabel       String
+  payDate           DateTime
+  grossPay          Float
+  taxWithheld       Float
+  benefitsDeduction Float
+  netPay            Float
+  currency          String   @default("USD")
+  status            String   @default("pending") // released | pending
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  run PayrollRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([employeeId])
+  @@index([runId])
+}
+
+model PayrollDeductionRule {
+  id               String   @id @default(cuid())
+  organizationId   String
+  name             String
+  category         String   // Statutory Tax | Benefit | Retirement | Garnishment
+  calculationBasis String
+  activeEmployees  Int      @default(0)
+  status           String   @default("active") // active | paused
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([organizationId])
+}

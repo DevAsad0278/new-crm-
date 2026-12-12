@@ -118,13 +118,40 @@ export function FinanceDashboardView() {
 export function FinanceInvoicesView() {
   const { organization, membership } = useWorkspace();
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const { addToast } = useUiStore();
   const canExport = hasPermission(membership, "finance.invoice.export");
+  const canManage = hasPermission(membership, "finance.invoice.manage");
+  const [open, setOpen] = React.useState(false);
+  const [counterpartyName, setCounterpartyName] = React.useState("");
+  const [counterpartyEmail, setCounterpartyEmail] = React.useState("");
+  const [dueAt, setDueAt] = React.useState("2027-01-31");
+  const [lineDesc, setLineDesc] = React.useState("Advisory Retainer");
+  const [lineAmount, setLineAmount] = React.useState("5000");
 
   const canAccess = useCanAccessModule("finance");
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: queryKeys.org.moduleData(organization.id, "finance", "invoices"),
     queryFn: () => apiClient.get<{ items: FinanceInvoiceRecord[] }>(`/api/v1/organizations/${organization.id}/finance/invoices`),
     enabled: canAccess,
+  });
+
+  const createMutation = useMutation({
+    mutationFn: () =>
+      apiClient.post(`/api/v1/organizations/${organization.id}/finance/invoices`, {
+        counterpartyName,
+        counterpartyEmail,
+        dueAt,
+        lineItems: [{ description: lineDesc, quantity: 1, unitPrice: Number(lineAmount) }],
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "finance", "invoices") });
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "finance", "overview") });
+      setOpen(false);
+      setCounterpartyName("");
+      setCounterpartyEmail("");
+      addToast({ title: "Invoice created", variant: "success" });
+    },
   });
 
   if (!canAccess) return <ModuleAccessGuard moduleKey="finance">{null}</ModuleAccessGuard>;
@@ -146,13 +173,21 @@ export function FinanceInvoicesView() {
         title="Invoices"
         description="Server-calculated taxes, line items, and payment statuses."
         actions={
-          canExport ? (
-            <ExportMenu
-              data={data.items as unknown as Record<string, unknown>[]}
-              filename={`${organization.slug}-invoices`}
-              privacyNotice="Financial ledger exports are restricted and audit logged."
-            />
-          ) : null
+          <div className="flex items-center gap-2">
+            {canExport ? (
+              <ExportMenu
+                data={data.items as unknown as Record<string, unknown>[]}
+                filename={`${organization.slug}-invoices`}
+                privacyNotice="Financial ledger exports are restricted and audit logged."
+              />
+            ) : null}
+            {canManage ? (
+              <Button size="sm" onClick={() => setOpen(true)}>
+                <Plus className="h-3.5 w-3.5" />
+                Create Invoice
+              </Button>
+            ) : null}
+          </div>
         }
       />
       <DataTable
@@ -161,6 +196,29 @@ export function FinanceInvoicesView() {
         searchPlaceholder="Search invoice # or customer..."
         onRowClick={(inv) => router.push(tenantPath(organization.slug, `/finance/invoices/${inv.id}`))}
       />
+      <DrawerForm
+        open={open}
+        onOpenChange={setOpen}
+        title="Create invoice"
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button disabled={!counterpartyName.trim() || !counterpartyEmail.trim()} loading={createMutation.isPending} onClick={() => createMutation.mutate()}>
+              Create Invoice
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <div className="space-y-1.5"><Label>Customer / Counterparty</Label><Input value={counterpartyName} onChange={(e) => setCounterpartyName(e.target.value)} placeholder="Acme Corp" /></div>
+          <div className="space-y-1.5"><Label>Billing Email</Label><Input type="email" value={counterpartyEmail} onChange={(e) => setCounterpartyEmail(e.target.value)} placeholder="ap@acme.example.com" /></div>
+          <div className="space-y-1.5"><Label>Due Date</Label><Input type="date" value={dueAt} onChange={(e) => setDueAt(e.target.value)} /></div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5"><Label>Line Item</Label><Input value={lineDesc} onChange={(e) => setLineDesc(e.target.value)} /></div>
+            <div className="space-y-1.5"><Label>Unit Price ({organization.currency})</Label><Input type="number" value={lineAmount} onChange={(e) => setLineAmount(e.target.value)} /></div>
+          </div>
+        </div>
+      </DrawerForm>
     </ModuleAccessGuard>
   );
 }
@@ -168,8 +226,10 @@ export function FinanceInvoicesView() {
 export function FinanceInvoiceDetailView() {
   const params = useParams<{ invoiceId: string }>();
   const { organization, membership } = useWorkspace();
+  const queryClient = useQueryClient();
   const { addToast } = useUiStore();
   const canExport = hasPermission(membership, "finance.invoice.export");
+  const canManage = hasPermission(membership, "finance.invoice.manage");
 
   const canAccess = useCanAccessModule("finance");
   const { data, isLoading, error, refetch } = useQuery({
@@ -178,11 +238,23 @@ export function FinanceInvoiceDetailView() {
     enabled: canAccess,
   });
 
+  const updateInvoice = useMutation({
+    mutationFn: (payload: { status?: FinanceInvoiceRecord["status"]; payment?: { amount: number; method: string } }) =>
+      apiClient.patch(`/api/v1/organizations/${organization.id}/finance/invoices/${params.invoiceId}`, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "finance", `inv-${params.invoiceId}`) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "finance", "invoices") });
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "finance", "overview") });
+      addToast({ title: "Invoice updated", variant: "success" });
+    },
+  });
+
   if (!canAccess) return <ModuleAccessGuard moduleKey="finance">{null}</ModuleAccessGuard>;
   if (isLoading) return <LoadingSkeleton variant="detail" />;
   if (error || !data) return <ErrorState error={error} onRetry={() => refetch()} />;
 
   const inv = data.invoice;
+  const balanceDue = Math.max(0, inv.totalAmount - inv.amountPaid);
 
   return (
     <ModuleAccessGuard moduleKey="finance">
@@ -192,11 +264,27 @@ export function FinanceInvoiceDetailView() {
         description={`${inv.counterpartyName} · Due ${formatDate(inv.dueAt)}`}
         badge={<StatusBadge status={inv.status} />}
         actions={
-          canExport ? (
-            <Button size="sm" variant="outline" onClick={() => addToast({ title: `Prepared ${inv.invoiceNumber} PDF`, variant: "success" })}>
-              Print / Download Authorized Copy
-            </Button>
-          ) : null
+          <div className="flex flex-wrap gap-2">
+            {canManage && inv.status === "draft" && (
+              <Button size="sm" loading={updateInvoice.isPending} onClick={() => updateInvoice.mutate({ status: "issued" })}>
+                Issue Invoice
+              </Button>
+            )}
+            {canManage && balanceDue > 0 && inv.status !== "void" && inv.status !== "paid" && (
+              <Button
+                size="sm"
+                loading={updateInvoice.isPending}
+                onClick={() => updateInvoice.mutate({ payment: { amount: balanceDue, method: "Bank Transfer" } })}
+              >
+                Record Full Payment
+              </Button>
+            )}
+            {canExport ? (
+              <Button size="sm" variant="outline" onClick={() => addToast({ title: `Prepared ${inv.invoiceNumber} PDF`, variant: "success" })}>
+                Print / Download Authorized Copy
+              </Button>
+            ) : null}
+          </div>
         }
       />
 
@@ -265,6 +353,7 @@ export function FinanceExpensesView() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "finance", "expenses") });
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "finance", "overview") });
       setOpen(false);
       setTitle("");
       setReceipt(null);
@@ -273,11 +362,12 @@ export function FinanceExpensesView() {
   });
 
   const approveMutation = useMutation({
-    mutationFn: ({ id, status }: { id: string; status: "approved" | "rejected" }) =>
+    mutationFn: ({ id, status }: { id: string; status: "approved" | "rejected" | "reimbursed" }) =>
       apiClient.patch(`/api/v1/organizations/${organization.id}/finance/expenses/${id}`, { status }),
     onSuccess: (_, vars) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "finance", "expenses") });
-      addToast({ title: `Expense ${vars.status}`, variant: vars.status === "approved" ? "success" : "warning" });
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "finance", "overview") });
+      addToast({ title: `Expense ${vars.status}`, variant: vars.status === "rejected" ? "warning" : "success" });
     },
   });
 
@@ -317,6 +407,11 @@ export function FinanceExpensesView() {
                     <Button size="sm" variant="outline" onClick={() => approveMutation.mutate({ id: exp.id, status: "approved" })}>Approve</Button>
                     <Button size="sm" variant="ghost" onClick={() => approveMutation.mutate({ id: exp.id, status: "rejected" })}>Reject</Button>
                   </div>
+                )}
+                {canApprove && exp.status === "approved" && (
+                  <Button size="sm" variant="outline" onClick={() => approveMutation.mutate({ id: exp.id, status: "reimbursed" })}>
+                    Mark Reimbursed
+                  </Button>
                 )}
               </div>
             </CardContent>
@@ -366,14 +461,13 @@ interface FinanceSecondaryItem {
 
 export function FinanceSecondaryView({ kind }: { kind: "accounts" | "vendors" | "budgets" | "transactions" | "reports" }) {
   const { organization } = useWorkspace();
-  const endpoint = kind === "reports" ? "transactions" : kind;
   const canAccess = useCanAccessModule("finance");
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: queryKeys.org.moduleData(organization.id, "finance", kind),
     queryFn: () =>
       apiClient.get<{ items: FinanceSecondaryItem[] }>(
-        `/api/v1/organizations/${organization.id}/finance/${endpoint}`
+        `/api/v1/organizations/${organization.id}/finance/${kind}`
       ),
     enabled: canAccess,
   });

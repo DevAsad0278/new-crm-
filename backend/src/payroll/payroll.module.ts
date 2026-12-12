@@ -1,5 +1,10 @@
 import { Module } from '@nestjs/common';
+import { PayrollController } from './payroll.controller';
+import { PayrollService } from './payroll.service';
 
-/** TODO: owned by the Payroll worker. Replace this stub with controllers/providers. */
-@Module({})
+@Module({
+  controllers: [PayrollController],
+  providers: [PayrollService],
+  exports: [PayrollService],
+})
 export class PayrollModule {}

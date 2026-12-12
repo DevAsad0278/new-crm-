@@ -11,11 +11,24 @@ import { AuditTimeline, PageHeader, StatusBadge } from "@/components/data-displa
 import { ErrorState, LoadingSkeleton } from "@/components/feedback";
 import { Badge, Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/overlays";
-import type { AuditEvent, SessionUser, SubscriptionDetail } from "@/types/core";
+import { Input, Label } from "@/components/ui/input";
+import {
+  Checkbox,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Switch,
+} from "@/components/ui/overlays";
+import type { AuditEvent, ModuleKey, SessionUser, SubscriptionChangeRequest, SubscriptionDetail } from "@/types/core";
 import type { PlatformPlanRecord } from "@/types/operations";
 
 export function PlatformSubscriptionsView() {
+  const queryClient = useQueryClient();
+  const { addToast } = useUiStore();
+
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: queryKeys.platform.subscriptions,
     queryFn: () =>
@@ -24,15 +37,80 @@ export function PlatformSubscriptionsView() {
       ),
   });
 
+  const requestsQuery = useQuery({
+    queryKey: ["platform", "change-requests"],
+    queryFn: () => apiClient.get<{ items: SubscriptionChangeRequest[] }>("/api/v1/platform/change-requests"),
+  });
+
+  const resolveMutation = useMutation({
+    mutationFn: ({ id, action }: { id: string; action: "apply" | "reject" }) =>
+      apiClient.post(`/api/v1/platform/change-requests/${id}/${action}`, {}),
+    onSuccess: (_, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["platform", "change-requests"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.platform.subscriptions });
+      queryClient.invalidateQueries({ queryKey: queryKeys.platform.overview });
+      addToast({
+        title: vars.action === "apply" ? "Change request applied" : "Change request rejected",
+        variant: "success",
+      });
+    },
+  });
+
   if (isLoading) return <LoadingSkeleton variant="table" />;
   if (error || !data) return <ErrorState onRetry={() => refetch()} />;
+
+  const requests = requestsQuery.data?.items ?? [];
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Platform Subscriptions"
-        description="Read-only oversight of all active, trialing, and suspended tenant subscriptions."
+        description="Oversight of tenant subscriptions and manual change request queue."
       />
+
+      {requests.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Subscription Change Requests Queue</CardTitle>
+          </CardHeader>
+          <CardContent className="divide-y divide-border">
+            {requests.map((req) => (
+              <div key={req.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-xs">
+                <div>
+                  <p className="font-semibold text-foreground">
+                    {req.organizationName ?? req.subscriptionId} → {req.planName ?? req.planId} ({req.billingInterval})
+                  </p>
+                  <p className="text-muted-foreground">
+                    Requested by {req.requestedByName} on {formatDate(req.createdAt)} · Modules: {req.modules.join(", ")}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <StatusBadge status={req.status} />
+                  {req.status === "pending" && (
+                    <>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        loading={resolveMutation.isPending}
+                        onClick={() => resolveMutation.mutate({ id: req.id, action: "reject" })}
+                      >
+                        Reject
+                      </Button>
+                      <Button
+                        size="sm"
+                        loading={resolveMutation.isPending}
+                        onClick={() => resolveMutation.mutate({ id: req.id, action: "apply" })}
+                      >
+                        Apply
+                      </Button>
+                    </>
+                  )}
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
       <div className="grid gap-4 md:grid-cols-2">
         {data.items.map((sub) => (
           <Card key={sub.id}>
@@ -72,6 +150,15 @@ export function PlatformPlansView() {
   const queryClient = useQueryClient();
   const { addToast } = useUiStore();
 
+  const [createOpen, setCreateOpen] = React.useState(false);
+  const [name, setName] = React.useState("");
+  const [description, setDescription] = React.useState("");
+  const [monthlyBasePrice, setMonthlyBasePrice] = React.useState("149");
+  const [annualBasePrice, setAnnualBasePrice] = React.useState("129");
+  const [seatLimit, setSeatLimit] = React.useState("40");
+  const [storageLimitGb, setStorageLimitGb] = React.useState("100");
+  const [includedModules, setIncludedModules] = React.useState<ModuleKey[]>(["hr", "crm"]);
+
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: queryKeys.platform.plans,
     queryFn: () => apiClient.get<{ items: PlatformPlanRecord[] }>("/api/v1/platform/plans"),
@@ -86,6 +173,26 @@ export function PlatformPlansView() {
     },
   });
 
+  const createMutation = useMutation({
+    mutationFn: () =>
+      apiClient.post("/api/v1/platform/plans", {
+        name,
+        description,
+        monthlyBasePrice: Number(monthlyBasePrice),
+        annualBasePrice: Number(annualBasePrice),
+        seatLimit: Number(seatLimit),
+        storageLimitGb: Number(storageLimitGb),
+        includedModules,
+      }),
+    onSuccess: () => {
+      setCreateOpen(false);
+      setName("");
+      setDescription("");
+      queryClient.invalidateQueries({ queryKey: queryKeys.platform.plans });
+      addToast({ title: "Plan created", variant: "success" });
+    },
+  });
+
   if (isLoading) return <LoadingSkeleton variant="table" />;
   if (error || !data) return <ErrorState onRetry={() => refetch()} />;
 
@@ -94,6 +201,11 @@ export function PlatformPlansView() {
       <PageHeader
         title="Plans & Entitlement Limits"
         description="Configure catalogue plan visibility, limits, and inspect active tenant adoption before changes."
+        actions={
+          <Button size="sm" onClick={() => setCreateOpen(true)}>
+            Create Plan
+          </Button>
+        }
       />
       <div className="grid gap-4 lg:grid-cols-3">
         {data.items.map((plan) => (
@@ -125,6 +237,73 @@ export function PlatformPlansView() {
           </Card>
         ))}
       </div>
+
+      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Create Subscription Plan</DialogTitle>
+            <DialogDescription>Add a new tier to the platform plan catalogue.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 py-2 text-xs">
+            <div className="space-y-1">
+              <Label>Plan Name</Label>
+              <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Growth" />
+            </div>
+            <div className="space-y-1">
+              <Label>Description</Label>
+              <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Plan summary" />
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1">
+                <Label>Monthly Base ($)</Label>
+                <Input type="number" value={monthlyBasePrice} onChange={(e) => setMonthlyBasePrice(e.target.value)} />
+              </div>
+              <div className="space-y-1">
+                <Label>Annual Base ($)</Label>
+                <Input type="number" value={annualBasePrice} onChange={(e) => setAnnualBasePrice(e.target.value)} />
+              </div>
+              <div className="space-y-1">
+                <Label>Seat Limit</Label>
+                <Input type="number" value={seatLimit} onChange={(e) => setSeatLimit(e.target.value)} />
+              </div>
+              <div className="space-y-1">
+                <Label>Storage (GB)</Label>
+                <Input type="number" value={storageLimitGb} onChange={(e) => setStorageLimitGb(e.target.value)} />
+              </div>
+            </div>
+            <div className="space-y-1">
+              <Label>Included Modules</Label>
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                {MODULE_CATALOG.map((m) => (
+                  <label key={m.key} className="flex items-center gap-2 cursor-pointer">
+                    <Checkbox
+                      checked={includedModules.includes(m.key)}
+                      onCheckedChange={(checked) =>
+                        setIncludedModules((prev) =>
+                          checked ? [...prev, m.key] : prev.filter((k) => k !== m.key)
+                        )
+                      }
+                    />
+                    <span>{m.shortName}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setCreateOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              loading={createMutation.isPending}
+              disabled={!name.trim() || includedModules.length === 0}
+              onClick={() => createMutation.mutate()}
+            >
+              Create Plan
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

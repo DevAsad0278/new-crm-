@@ -54,6 +54,19 @@ export function VisitorCheckInForm({
   const { addToast } = useUiStore();
   const [issuedVisitor, setIssuedVisitor] = React.useState<VisitorRecord | null>(null);
 
+  const hostsQuery = useQuery({
+    queryKey: queryKeys.org.moduleData(organization.id, "reception", "hosts"),
+    queryFn: () => apiClient.get<{ items: { id: string; name: string; department: string }[] }>(`/api/v1/organizations/${organization.id}/reception/hosts`),
+  });
+  const settingsQuery = useQuery({
+    queryKey: queryKeys.org.moduleData(organization.id, "reception", "settings"),
+    queryFn: () => apiClient.get<{ settings: { locations: string[]; requirePolicyAcknowledgement: boolean } }>(`/api/v1/organizations/${organization.id}/reception/settings`),
+  });
+  const hosts = hostsQuery.data?.items ?? [];
+  const locations = settingsQuery.data?.settings?.locations?.length
+    ? settingsQuery.data.settings.locations
+    : ["London HQ · Lobby", "London HQ · Floor 3", "London HQ · Suite 4B"];
+
   const form = useForm<z.infer<typeof checkInSchema>>({
     resolver: zodResolver(checkInSchema),
     defaultValues: {
@@ -63,7 +76,7 @@ export function VisitorCheckInForm({
       phone: "",
       hostName: "Morgan Ellis",
       purpose: "Project meeting",
-      location: "London HQ · Lobby",
+      location: locations[0] ?? "London HQ · Lobby",
       policyAcknowledged: true,
     },
   });
@@ -76,14 +89,18 @@ export function VisitorCheckInForm({
       ),
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "reception", "visitors") });
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "reception", "queue") });
       setIssuedVisitor(res.visitor);
       form.reset();
       addToast({
         title: `${res.visitor.visitorName} checked in`,
-        description: `Badge ${res.visitor.badgeCode} issued and host ${res.visitor.hostName} notified.`,
+        description: `Badge ${res.visitor.badgeCode ?? "pending"} issued and host ${res.visitor.hostName} notified.`,
         variant: "success",
       });
       onSuccess?.(res.visitor);
+    },
+    onError: (err) => {
+      addToast({ title: "Check-in failed", description: err.message, variant: "danger" });
     },
   });
 
@@ -119,17 +136,27 @@ export function VisitorCheckInForm({
           <div className="space-y-1.5">
             <Label htmlFor="visHost">Host *</Label>
             <SelectNative id="visHost" {...form.register("hostName")}>
-              <option value="Morgan Ellis">Morgan Ellis (Workplace Ops)</option>
-              <option value="Noah Williams">Noah Williams (Commercial)</option>
-              <option value="Eva Chen">Eva Chen (Finance)</option>
+              {hosts.length > 0 ? (
+                hosts.map((h) => (
+                  <option key={h.id} value={h.name}>
+                    {h.name}{h.department ? ` (${h.department})` : ""}
+                  </option>
+                ))
+              ) : (
+                <>
+                  <option value="Morgan Ellis">Morgan Ellis (Workplace Ops)</option>
+                  <option value="Noah Williams">Noah Williams (Commercial)</option>
+                  <option value="Eva Chen">Eva Chen (Finance)</option>
+                </>
+              )}
             </SelectNative>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="visLocation">Location *</Label>
             <SelectNative id="visLocation" {...form.register("location")}>
-              <option value="London HQ · Lobby">London HQ · Lobby</option>
-              <option value="London HQ · Floor 3">London HQ · Floor 3</option>
-              <option value="London HQ · Suite 4B">London HQ · Suite 4B</option>
+              {locations.map((loc) => (
+                <option key={loc} value={loc}>{loc}</option>
+              ))}
             </SelectNative>
           </div>
         </div>
@@ -418,6 +445,8 @@ export function ReceptionVisitorDetailView() {
           }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "reception", `visitor-${params.visitorId}`) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "reception", "visitors") });
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "reception", "queue") });
       addToast({ title: "Visitor status updated", variant: "success" });
     },
   });
@@ -474,6 +503,9 @@ export function ReceptionAppointmentsView() {
   const [open, setOpen] = React.useState(false);
   const [visitorName, setVisitorName] = React.useState("");
   const [company, setCompany] = React.useState("");
+  const [hostName, setHostName] = React.useState("Morgan Ellis");
+  const [location, setLocation] = React.useState("London HQ · Lobby");
+  const [purpose, setPurpose] = React.useState("Scheduled appointment");
   const [scheduledAt, setScheduledAt] = React.useState("2026-12-16T10:00");
 
   const { data, isLoading, error, refetch } = useQuery({
@@ -487,16 +519,29 @@ export function ReceptionAppointmentsView() {
       apiClient.post(`/api/v1/organizations/${organization.id}/reception/appointments`, {
         visitorName,
         company,
-        hostName: "Morgan Ellis",
-        location: "London HQ · Lobby",
-        purpose: "Scheduled appointment",
+        hostName,
+        location,
+        purpose,
         scheduledAt: new Date(scheduledAt).toISOString(),
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "reception", "appointments") });
       setOpen(false);
       setVisitorName("");
+      setCompany("");
       addToast({ title: "Appointment scheduled", variant: "success" });
+    },
+    onError: (err) => {
+      addToast({ title: "Failed to schedule appointment", description: err.message, variant: "danger" });
+    },
+  });
+
+  const updateApptMutation = useMutation({
+    mutationFn: ({ id, status }: { id: string; status: string }) =>
+      apiClient.patch(`/api/v1/organizations/${organization.id}/reception/appointments/${id}`, { status }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.moduleData(organization.id, "reception", "appointments") });
+      addToast({ title: "Appointment updated", variant: "success" });
     },
   });
 
@@ -512,7 +557,37 @@ export function ReceptionAppointmentsView() {
         description={`Calendar timezone: ${organization.timezone}`}
         actions={canManage ? <Button size="sm" onClick={() => setOpen(true)}>Schedule Appointment</Button> : null}
       />
-      <AppointmentCalendar appointments={data.items} />
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle>Scheduled Appointments ({organization.timezone})</CardTitle>
+          <Badge variant="neutral">{data.items.length} total</Badge>
+        </CardHeader>
+        <CardContent className="divide-y divide-border">
+          {data.items.map((appt) => (
+            <div key={appt.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-xs">
+              <div>
+                <p className="font-semibold text-foreground">{appt.visitorName} ({appt.company})</p>
+                <p className="text-muted-foreground">
+                  Host: {appt.hostName} · {appt.location} · {formatDateTime(appt.scheduledAt, appt.timezone, organization.locale)}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <StatusBadge status={appt.status} />
+                {canManage && ["confirmed", "scheduled", "rescheduled"].includes(appt.status) && (
+                  <>
+                    <Button size="sm" variant="outline" onClick={() => updateApptMutation.mutate({ id: appt.id, status: "completed" })}>
+                      Complete
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={() => updateApptMutation.mutate({ id: appt.id, status: "cancelled" })}>
+                      Cancel
+                    </Button>
+                  </>
+                )}
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
       <DrawerForm
         open={open}
         onOpenChange={setOpen}
@@ -527,6 +602,9 @@ export function ReceptionAppointmentsView() {
         <div className="space-y-4">
           <div className="space-y-1.5"><Label>Visitor Name</Label><Input value={visitorName} onChange={(e) => setVisitorName(e.target.value)} /></div>
           <div className="space-y-1.5"><Label>Company</Label><Input value={company} onChange={(e) => setCompany(e.target.value)} /></div>
+          <div className="space-y-1.5"><Label>Host</Label><Input value={hostName} onChange={(e) => setHostName(e.target.value)} /></div>
+          <div className="space-y-1.5"><Label>Location</Label><Input value={location} onChange={(e) => setLocation(e.target.value)} /></div>
+          <div className="space-y-1.5"><Label>Purpose</Label><Input value={purpose} onChange={(e) => setPurpose(e.target.value)} /></div>
           <div className="space-y-1.5"><Label>Date & Time ({organization.timezone})</Label><Input type="datetime-local" value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)} /></div>
         </div>
       </DrawerForm>
@@ -535,7 +613,32 @@ export function ReceptionAppointmentsView() {
 }
 
 export function ReceptionSettingsView() {
+  const { organization } = useWorkspace();
+  const queryClient = useQueryClient();
   const { addToast } = useUiStore();
+  const canAccess = useCanAccessModule("reception");
+  const queryKey = queryKeys.org.moduleData(organization.id, "reception", "settings");
+
+  const { data } = useQuery({
+    queryKey,
+    queryFn: () =>
+      apiClient.get<{ settings: { requirePolicyAcknowledgement: boolean; hideSensitivePurposeOnLobby: boolean } }>(
+        `/api/v1/organizations/${organization.id}/reception/settings`
+      ),
+    enabled: canAccess,
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: (payload: { requirePolicyAcknowledgement?: boolean; hideSensitivePurposeOnLobby?: boolean }) =>
+      apiClient.patch(`/api/v1/organizations/${organization.id}/reception/settings`, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey });
+      addToast({ title: "Reception settings saved", variant: "success" });
+    },
+  });
+
+  const settings = data?.settings;
+
   return (
     <ModuleAccessGuard moduleKey="reception" requiredPermissions={["reception.settings.manage"]}>
       <ModuleNavigation moduleKey="reception" />
@@ -548,14 +651,20 @@ export function ReceptionSettingsView() {
                 <p className="font-semibold">Require safety & privacy acknowledgement on check-in</p>
                 <p className="text-muted-foreground">Displays policy checkbox inside VisitorCheckInForm.</p>
               </div>
-              <Switch defaultChecked onCheckedChange={() => addToast({ title: "Policy updated", variant: "success" })} />
+              <Switch
+                checked={settings?.requirePolicyAcknowledgement ?? true}
+                onCheckedChange={(checked) => updateMutation.mutate({ requirePolicyAcknowledgement: checked })}
+              />
             </div>
             <div className="flex items-center justify-between">
               <div>
                 <p className="font-semibold">Hide sensitive visit purpose on public lobby displays</p>
                 <p className="text-muted-foreground">Protects confidential meetings and HR interviews.</p>
               </div>
-              <Switch defaultChecked onCheckedChange={() => addToast({ title: "Lobby privacy setting saved", variant: "success" })} />
+              <Switch
+                checked={settings?.hideSensitivePurposeOnLobby ?? true}
+                onCheckedChange={(checked) => updateMutation.mutate({ hideSensitivePurposeOnLobby: checked })}
+              />
             </div>
           </CardContent>
         </Card>

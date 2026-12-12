@@ -3,9 +3,10 @@
 import * as React from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Building2, CheckCircle2 } from "lucide-react";
 import { apiClient, ApiClientError } from "@/lib/api/client";
+import { clearTenantCaches, queryKeys } from "@/lib/query/keys";
 import { tenantPath } from "@/lib/utils";
 import { Badge, Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -16,8 +17,10 @@ import type { InvitationRecord } from "@/types/core";
 export default function AcceptInvitePage() {
   const params = useParams<{ token: string }>();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [fullName, setFullName] = React.useState("");
   const [password, setPassword] = React.useState("");
+  const [submitError, setSubmitError] = React.useState<string | null>(null);
 
   const { data, isLoading, error } = useQuery({
     queryKey: ["invite", params.token],
@@ -37,7 +40,13 @@ export default function AcceptInvitePage() {
         password,
       }),
     onSuccess: (res) => {
+      setSubmitError(null);
+      clearTenantCaches(queryClient);
+      queryClient.invalidateQueries({ queryKey: queryKeys.me });
       router.push(tenantPath(data?.organizationSlug ?? res.redirectSlug, "/workspace"));
+    },
+    onError: (err) => {
+      setSubmitError(err instanceof ApiClientError ? err.message : "Failed to accept invitation.");
     },
   });
 
@@ -97,18 +106,23 @@ export default function AcceptInvitePage() {
           </div>
 
           <div className="space-y-3">
+            {submitError && (
+              <p role="alert" className="rounded-[var(--radius-sm)] border border-danger-border bg-danger-soft p-2.5 text-xs text-danger">
+                {submitError}
+              </p>
+            )}
             <div className="space-y-1.5">
               <Label htmlFor="name">Your full name</Label>
               <Input id="name" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Nadia Foster" />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="password">Create password</Label>
-              <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Minimum 10 characters" />
+              <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Minimum 8 characters" />
             </div>
             <Button
               className="w-full"
               loading={acceptMutation.isPending}
-              disabled={!fullName.trim() || password.length < 6}
+              disabled={!fullName.trim() || password.length < 8}
               onClick={() => acceptMutation.mutate()}
             >
               <CheckCircle2 className="h-4 w-4" />

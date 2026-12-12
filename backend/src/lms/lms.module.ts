@@ -1,5 +1,10 @@
 import { Module } from '@nestjs/common';
+import { LmsController } from './lms.controller';
+import { LmsService } from './lms.service';
 
-/** TODO: owned by the Lms worker. Replace this stub with controllers/providers. */
-@Module({})
+@Module({
+  controllers: [LmsController],
+  providers: [LmsService],
+  exports: [LmsService],
+})
 export class LmsModule {}

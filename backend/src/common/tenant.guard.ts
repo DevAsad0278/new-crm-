@@ -70,6 +70,9 @@ export class TenantGuard implements CanActivate {
       if (org.status === 'suspended') throw new ApiError(403, 'TENANT_SUSPENDED', 'This organization workspace is currently suspended.');
       const ent = await this.prisma.moduleEntitlement.findFirst({ where: { module: moduleKey, subscription: { organizationId: org.id } } });
       if (!ent) throw new ApiError(403, 'MODULE_NOT_SUBSCRIBED', `The ${moduleKey} module is not part of this organization's subscription.`);
+      if (ent.expiresAt && ent.expiresAt < new Date()) {
+        throw new ApiError(403, 'MODULE_SUSPENDED', `The ${moduleKey} module entitlement is currently expired.`);
+      }
       if (!isEntitlementUsable(ent.status)) throw new ApiError(403, 'MODULE_SUSPENDED', `The ${moduleKey} module entitlement is currently ${ent.status}.`);
     }
 
